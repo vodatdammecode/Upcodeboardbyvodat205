@@ -8,19 +8,79 @@
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <style>
-    * { scroll-behavior: smooth; }
-    .title-font { font-family: 'Pacifico', cursive; }
-  </style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  scroll-behavior:smooth
+}
+body{
+  overflow-x:hidden
+}
+.title-font{
+  font-family:'Pacifico',cursive
+}
+
+@keyframes glow{
+  0%,100%{
+    text-shadow:0 0 10px #facc15
+  }
+  50%{
+    text-shadow:0 0 25px #facc15,0 0 40px #facc15
+  }
+}
+
+@keyframes marquee{
+  from{transform:translateX(100%)}
+  to{transform:translateX(-100%)}
+}
+
+#heroTitle{
+  animation:glow 2s infinite
+}
+
+.animate-marquee{
+  display:inline-block;
+  animation:marquee 15s linear infinite
+}
+
+.menu-card{
+  transition:.3s
+}
+
+.menu-card:hover{
+  transform:translateY(-6px) scale(1.02)
+}
+
+@media(max-width:768px){
+
+  nav{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px
+  }
+
+  .menu-img{
+    height:180px!important
+  }
+
+  iframe{
+    height:280px!important
+  }
+
+}
+</style>
 </head>
 <body class="bg-gray-900 text-white">
   <!-- Header -->
-  <header class="bg-black bg-opacity-70 fixed w-full z-50">
-    <div class="max-w-7xl mx-auto flex items-center justify-between px-4 py-3">
+  <header class="bg-black/80 backdrop-blur fixed w-full z-50">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between px-4 py-3">
       <div class="flex items-center space-x-3">
         <img src="https://i.imgur.com/2yaf2wb.png" alt="Logo Tiệm T&N" class="h-10 w-10 rounded-full">
         <span class="text-xl font-bold title-font">Tiệm T&N</span>
       </div>
-      <nav class="space-x-4 text-sm md:text-base">
+      <nav class="text-sm md:text-base">
         <a href="#home" class="hover:text-yellow-300">Trang chủ</a>
         <a href="#about" class="hover:text-yellow-300">Giới thiệu</a>
         <a href="#menu" class="hover:text-yellow-300">Menu</a>
@@ -30,12 +90,25 @@
   </header>
 
   <!-- Hero -->
-  <section id="home" class="h-screen bg-cover bg-center flex items-center justify-center text-center" style="background-image: url('https://images.unsplash.com/photo-1509042239860-f550ce710b93');">
-    <div class="bg-black bg-opacity-50 p-8 rounded-lg" data-aos="zoom-in">
-      <h1 class="text-4xl md:text-6xl font-bold mb-4 title-font text-yellow-300 animate-bounce">Chào mừng đến Tiệm T&N</h1>
-      <p class="text-xl">Nơi cà phê gặp cảm xúc, nơi tâm hồn được ủ ấm</p>
-    </div>
-  </section>
+  <section id="home"
+class="min-h-screen bg-cover bg-center flex items-center justify-center text-center px-4">
+
+<div class="bg-black/60 backdrop-blur-sm p-6 md:p-8 rounded-2xl max-w-2xl" data-aos="zoom-in">
+
+<h1 id="heroTitle"
+class="text-3xl sm:text-5xl md:text-6xl font-bold mb-4 title-font text-yellow-300">
+Chào mừng đến Tiệm T&N
+</h1>
+
+<div class="overflow-hidden whitespace-nowrap">
+<p class="animate-marquee text-sm sm:text-lg md:text-xl">
+☕ Nơi cà phê gặp cảm xúc • Đồ uống ngon • Ăn vặt hấp dẫn • Không gian thư giãn ☕
+</p>
+</div>
+
+</div>
+
+</section>
 
   <!-- About -->
   <section id="about" class="py-16 px-6 md:px-16 bg-gray-800">
@@ -52,23 +125,23 @@
     <!-- Đồ uống -->
     <h3 class="text-2xl font-semibold mb-4 text-center text-green-300" data-aos="fade-right">🥤 Đồ uống</h3>
     <div class="grid md:grid-cols-3 gap-6 mb-10">
-      <div class="bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in">
+      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg"data-aos="zoom-in">
              <!--Thay ảnh vào đây-->
-        <img src="https://i.imgur.com/nlT3aTL.jpeg" class="w-full h-40 object-cover rounded mb-3">
+        <img src="https://i.imgur.com/nlT3aTL.jpeg" class="menu-img w-full h-52 object-cover rounded mb-3">
         <h4 class="text-xl font-semibold">Matcha Latte</h4>
         <p class="text-gray-400 text-sm">Thơm béo dịu nhẹ, vị trà xanh tinh tế</p>
         <p class="text-yellow-300 mt-2 font-bold">20.000đ</p>
       </div>
-      <div class="bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="100">
+      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="100">
              <!--Thay ảnh vào đây-->
-        <img src="https://i.imgur.com/ttQ2n4L.jpeg" class="w-full h-40 object-cover rounded mb-3">
+        <img src="https://i.imgur.com/ttQ2n4L.jpeg" class="menu-img w-full h-52 object-cover rounded mb-3">
         <h4 class="text-xl font-semibold">Trà măng cụt</h4>
         <p class="text-gray-400 text-sm">Thanh mát, chua ngọt dịu nhẹ</p>
         <p class="text-yellow-300 mt-2 font-bold">22.000đ</p>
       </div>
-      <div class="bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="200">
+      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="200">
              <!--Thay ảnh vào đây-->
-        <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348" class="w-full h-40 object-cover rounded mb-3">
+        <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348" class="menu-img w-full h-52 object-cover rounded mb-3">
         <h4 class="text-xl font-semibold">Cà phê sữa đá</h4>
         <p class="text-gray-400 text-sm">Truyền thống, đậm vị Việt</p>
         <p class="text-yellow-300 mt-2 font-bold">20.000đ</p>
@@ -78,23 +151,23 @@
     <!-- Đồ ăn nhẹ -->
     <h3 class="text-2xl font-semibold mb-4 text-center text-pink-300" data-aos="fade-right">🍰 Đồ ăn nhẹ</h3>
     <div class="grid md:grid-cols-3 gap-6 mb-10">
-      <div class="bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in">
+      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in">
              <!--Thay ảnh vào đây-->
-        <img src="https://i.imgur.com/67rBsN9.jpeg" class="w-full h-40 object-cover rounded mb-3">
+        <img src="https://i.imgur.com/67rBsN9.jpeg" class="menu-img w-full h-52 object-cover rounded mb-3">
         <h4 class="text-xl font-semibold">Toboki</h4>
         <p class="text-gray-400 text-sm">Dai ngon,hấp dẫn</p>
         <p class="text-yellow-300 mt-2 font-bold">25.000đ</p>
       </div>
-      <div class="bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="100">
+      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="100">
              <!--Thay ảnh vào đây-->
-        <img src="https://i.imgur.com/XnnxCNr.jpeg" class="w-full h-40 object-cover rounded mb-3">
+        <img src="https://i.imgur.com/XnnxCNr.jpeg" class="menu-img w-full h-52 object-cover rounded mb-3">
         <h4 class="text-xl font-semibold">Chè thập cẩm</h4>
         <p class="text-gray-400 text-sm">Đủ loại topping hấp dẫn</p>
         <p class="text-yellow-300 mt-2 font-bold">20.000đ</p>
       </div>
-      <div class="bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="200">
+      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="200">
              <!--Thay ảnh vào đây-->
-        <img src="https://i.imgur.com/KYxIHQh.jpeg" class="w-full h-40 object-cover rounded mb-3">
+        <img src="https://i.imgur.com/KYxIHQh.jpeg" class="menu-img w-full h-52 object-cover rounded mb-3">
         <h4 class="text-xl font-semibold">Chân gà sả tắc</h4>
         <p class="text-gray-400 text-sm">Chua cay, giòn giòn kích thích</p>
         <p class="text-yellow-300 mt-2 font-bold">35.000đ</p>
@@ -104,23 +177,23 @@
     <!-- Ăn vặt hot -->
     <h3 class="text-2xl font-semibold mb-4 text-center text-orange-300" data-aos="fade-right">🍢 Ăn vặt hot</h3>
     <div class="grid md:grid-cols-3 gap-6">
-      <div class="bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in">
+      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in">
              <!--Thay ảnh vào đây-->
-        <img src="https://i.imgur.com/c8E0BMv.jpeg" class="w-full h-40 object-cover rounded mb-3">
+        <img src="https://i.imgur.com/c8E0BMv.jpeg" class="menu-img w-full h-52 object-cover rounded mb-3">
         <h4 class="text-xl font-semibold">Bánh tráng cuộn</h4>
         <p class="text-gray-400 text-sm">Cay, bùi, thơm nức mũi</p>
         <p class="text-yellow-300 mt-2 font-bold">18.000đ</p>
       </div>
-      <div class="bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="100">
+      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="100">
           <!--Thay ảnh vào đây-->
-        <img src="https://i.imgur.com/rywuTTk.jpeg" class="w-full h-40 object-cover rounded mb-3">
+        <img src="https://i.imgur.com/rywuTTk.jpeg" class="menu-img w-full h-52 object-cover rounded mb-3">
         <h4 class="text-xl font-semibold">Kimbap chiên xù</h4>
         <p class="text-gray-400 text-sm">Giòn tan, nhân đậm đà</p>
         <p class="text-yellow-300 mt-2 font-bold">32.000đ</p>
       </div>
-      <div class="bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="200">
+      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="200">
   <!--Thay ảnh vào đây-->
-  <img src="https://i.imgur.com/T0iGGG3.jpeg" class="w-full h-40 object-cover rounded mb-3">
+  <img src="https://i.imgur.com/T0iGGG3.jpeg" class="menu-img w-full h-52 object-cover rounded mb-3">
   <h4 class="text-xl font-semibold">Bột chiên Sài Gòn</h4>
   <p class="text-gray-400 text-sm">Giòn ngoài mềm trong, thơm ngọt tự nhiên</p>
   <p class="text-yellow-300 mt-2 font-bold">20.000đ</p>
@@ -130,41 +203,149 @@
 
  <!-- Contact -->
   <section id="contact" class="py-16 px-6 md:px-16 bg-gray-800">
-    <h2 class="text-3xl md:text-4xl font-bold text-yellow-300 mb-6 text-center title-font" data-aos="fade-up">Liên Hệ</h2>
-    <div class="max-w-xl mx-auto text-center" data-aos="fade-up" data-aos-delay="100">
-      <p><i><u><b>📍 2020 Võ Nguyên Giáp, Hoài Hương, Hoài Nhơn, Bình Định</b></u></i></p>
-       <p><b><i>📞 086.9009.155</b></i></p>
-       <p><b><i>📞 036.4107.026</b></i></p> 
-        <p><b><i>Facebook: Thanh Ngân</b></i></p>
-        <p><b><i>Facebook: Mini Tiến Báo</b></i></p>
-      <form class="mt-6 space-y-4">
-        <input type="text" placeholder="Tên của bạn" class="w-full p-3 rounded bg-gray-700 text-white outline-none">
-        <input type="email" placeholder="Email" class="w-full p-3 rounded bg-gray-700 text-white outline-none">
-        <textarea placeholder="Lời nhắn..." class="w-full p-3 rounded bg-gray-700 text-white outline-none"></textarea>
-        <button class="bg-yellow-400 text-black px-6 py-3 rounded hover:bg-yellow-300 transition">Gửi tin nhắn</button>
-      </form>
+    <div class="flex flex-col md:flex-row items-center justify-center gap-3 mb-6" data-aos="fade-up">
+    <h2 class="text-3xl md:text-4xl font-bold text-yellow-300 title-font">
+        Liên Hệ
+    </h2>
+
+
+
+
+</div>
+
+
+
+<div class="max-w-xl mx-auto text-center" data-aos="fade-up" data-aos-delay="100">
+    <p><i><u><b>📍 384 Võ Văn Kiệt, Tam Quan Nam, Hoài Nhơn, Gia Lai</b></u></i></p>
+    <p><b><i>📞 086.9009.155</i></b></p>
+    <p><b><i>📞 036.4107.026</i></b></p>
+    <p><b><i>Facebook: Thanh Ngân</i></b></p>
+    <p><b><i>Facebook: Mini Tiến Báo</i></b></p>
+
+    <form class="mt-6 space-y-4" onsubmit="event.preventDefault();openContactModal();">
+
+    <input type="text" placeholder="Tên của bạn"
+        class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 text-white outline-none">
+
+    <input type="email" placeholder="Email"
+        class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 text-white outline-none">
+
+    <textarea rows="4" placeholder="Lời nhắn..."
+        class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 text-white outline-none"></textarea>
+
+    <button
+        class="w-full bg-yellow-400 text-black px-6 py-3 rounded-xl hover:bg-yellow-300 transition">
+        Gửi tin nhắn
+    </button>
+
+</form>
+</div>
+
+<!-- Popup -->
+<div id="contactModal"
+    class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
+
+    <div class="bg-white text-black rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl">
+
+        <div class="text-5xl mb-3">🎉</div>
+
+        <h3 class="text-2xl font-bold text-yellow-500">
+            Cảm Ơn Bạn!
+        </h3>
+
+        <p class="mt-3 mb-5 text-gray-600">
+            Cảm ơn bạn đã gửi tin nhắn.<br>
+            Vui lòng chọn Facebook để liên hệ trực tiếp.
+        </p>
+
+        <div class="space-y-3">
+
+            <a href="https://www.facebook.com/thanh.ngan.550950"
+                target="_blank"
+                class="block w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold transition">
+                Facebook Thanh Ngân
+            </a>
+
+            <a href="https://www.facebook.com/mini.tien.bao"
+                target="_blank"
+                class="block w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-semibold transition">
+                Facebook Mini Tiến Báo
+            </a>
+
+            <button onclick="closeContactModal()"
+                class="w-full bg-gray-200 hover:bg-gray-300 text-black py-3 rounded-xl font-semibold transition">
+                Đóng
+            </button>
+
+        </div>
     </div>
+</div>
+```
+
+</section>
+
+<script>
+function openContactModal() {
+    document.getElementById('contactModal').classList.remove('hidden');
+    document.getElementById('contactModal').classList.add('flex');
+}
+
+function closeContactModal() {
+    document.getElementById('contactModal').classList.add('hidden');
+    document.getElementById('contactModal').classList.remove('flex');
+}
+
+window.addEventListener('click', function(e) {
+    const modal = document.getElementById('contactModal');
+    if (e.target === modal) {
+        closeContactModal();
+    }
+});
+</script>
+
 
     <!-- Google Map -->
-    <div class="mt-10 rounded-xl overflow-hidden shadow-lg" data-aos="fade-up" data-aos-delay="300">
-      <iframe 
-        src="https://www.google.com/maps?q=Tiệm%20T%20%26%20N,%202020%20Đường%20Võ%20Nguyên%20Giáp,%20Hoài%20Hương,%20Hoài%20Nhơn,%20Bình%20Định&output=embed" 
-        width="100%" 
-        height="400" 
-        style="border:0;" 
-        allowfullscreen="" 
-        loading="lazy">
-      </iframe>
-    </div>
+    <div class="mt-10 rounded-xl overflow-hidden shadow-lg"
+     data-aos="fade-up"
+     data-aos-delay="300">
+
+  <iframe
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3862.1603333335165!2d109.05891477333684!3d14.532819878736072!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3168c3042999a5eb%3A0xdf19425e4c5ac695!2zxJDGsOG7nW5nIE1pY2hhZWw!5e0!3m2!1svi!2s!4v1780573845822!5m2!1svi!2s"
+    width="100%"
+    height=""
+    style="border:0;"
+    allowfullscreen=""
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+
+</div>
   </section>
 
   <!-- Footer -->
   <footer class="bg-black bg-opacity-80 py-6 text-center text-gray-400">
-    &copy; 2025 Tiệm T&N - Thiết kế bởi VD.205 ❤️
+    &copy; Tiệm T&N - Thiết kế bởi VD.205 ❤️
   </footer>
 
-  <!-- AOS Script -->
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>AOS.init({ once: true, duration: 1000 });</script>
+  
+ <!-- AOS Script -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+AOS.init({ once:true, duration:700 });
+</script>
+
+<script>
+const backgrounds=[
+"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085",
+"https://images.unsplash.com/photo-1509042239860-f550ce710b93",
+"https://images.unsplash.com/photo-1445116572660-236099ec97a0",
+"https://images.unsplash.com/photo-1511920170033-f8396924c348",
+"https://images.unsplash.com/photo-1453614512568-c4024d13c247"
+];
+
+document.getElementById("home").style.backgroundImage=
+`url(${backgrounds[Math.floor(Math.random()*backgrounds.length)]})`;
+</script>
+
 </body>
 </html>
