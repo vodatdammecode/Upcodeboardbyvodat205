@@ -52,6 +52,20 @@ body{
   transform:translateY(-6px) scale(1.02)
 }
 
+#loader{
+  transition:1s;
+}
+
+@keyframes spin{
+  to{
+    transform:rotate(360deg);
+  }
+}
+
+.animate-spin{
+  animation:spin 1s linear infinite;
+}
+
 @media(max-width:768px){
 
   nav{
@@ -73,6 +87,26 @@ body{
 </style>
 </head>
 <body class="bg-gray-900 text-white">
+  <!-- Splash Screen -->
+<div id="loader"
+class="fixed inset-0 bg-black flex flex-col items-center justify-center z-[9999]">
+
+  <div class="w-24 h-24 border-4 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
+
+  <h1 class="mt-6 text-3xl text-yellow-300 font-bold title-font">
+    Tiệm T&N
+  </h1>
+
+  <p class="text-gray-300 mt-2">
+    Đang tải...
+  </p>
+
+  <div class="w-64 h-2 bg-gray-700 rounded-full mt-6 overflow-hidden">
+    <div id="progressBar"
+    class="h-full bg-yellow-400 w-0 transition-all duration-300"></div>
+  </div>
+
+</div>
   <!-- Header -->
   <header class="bg-black/80 backdrop-blur fixed w-full z-50">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between px-4 py-3">
@@ -345,6 +379,60 @@ const backgrounds=[
 
 document.getElementById("home").style.backgroundImage=
 `url(${backgrounds[Math.floor(Math.random()*backgrounds.length)]})`;
+</script>
+
+<script>
+let progress = 0;
+const bar = document.getElementById("progressBar");
+
+const loading = setInterval(() => {
+
+  progress += Math.random() * 15;
+
+  if(progress >= 100){
+
+    progress = 100;
+    clearInterval(loading);
+
+    setTimeout(() => {
+
+      document.getElementById("loader").style.opacity = "0";
+
+      setTimeout(() => {
+
+        document.getElementById("loader").remove();
+
+        const welcome = document.createElement("div");
+
+        welcome.innerHTML = `
+        <div class="fixed inset-0 flex items-center justify-center bg-black/80 z-[9998]">
+          <div class="bg-gray-900 p-8 rounded-3xl border border-yellow-400 text-center">
+            <h2 class="text-4xl text-yellow-300 font-bold mb-3">
+              ☕ Chào Mừng
+            </h2>
+
+            <p class="text-white">
+              Chúc bạn có trải nghiệm tuyệt vời tại Tiệm T&N
+            </p>
+          </div>
+        </div>
+        `;
+
+        document.body.appendChild(welcome);
+
+        setTimeout(() => {
+          welcome.remove();
+        },2500);
+
+      },500);
+
+    },500);
+
+  }
+
+  bar.style.width = progress + "%";
+
+},200);
 </script>
 
 </body>
