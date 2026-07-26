@@ -1,186 +1,797 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <title>Tiệm T&N - Quán Cà Phê</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T&N Cafe | Đồ Ăn Vặt • Cà Phê • Nước Ép • Nước Giải Khát</title>
+  <meta name="description" content="T&N Cafe - Cửa hàng đồ ăn vặt, cà phê, nước ép và nước giải khát chuyên nghiệp, uy tín. Giao hàng nhanh, chất lượng cao." />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#fdf8f3', 100: '#f9ede0', 200: '#f2d9bd', 300: '#e8be91',
+              400: '#dc9a5f', 500: '#d17d3a', 600: '#c2662f', 700: '#a14f28',
+              800: '#824126', 900: '#6b3722',
+            },
+            accent: { 400: '#f59e0b', 500: '#d97706', 600: '#b45309' }
+          },
+          fontFamily: { sans: ['Be Vietnam Pro', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
   <style>
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  scroll-behavior:smooth
-}
-body{
-  overflow-x:hidden
-}
-.title-font{
-  font-family:'Pacifico',cursive
-}
-
-@keyframes glow{
-  0%,100%{
-    text-shadow:0 0 10px #facc15
-  }
-  50%{
-    text-shadow:0 0 25px #facc15,0 0 40px #facc15
-  }
-}
-
-@keyframes marquee{
-  from{transform:translateX(100%)}
-  to{transform:translateX(-100%)}
-}
-
-#heroTitle{
-  animation:glow 2s infinite
-}
-
-.animate-marquee{
-  display:inline-block;
-  animation:marquee 15s linear infinite
-}
-
-.menu-card{
-  transition:.3s
-}
-
-.menu-card:hover{
-  transform:translateY(-6px) scale(1.02)
-}
-
-#loader{
-  transition:1s;
-}
-
-@keyframes spin{
-  to{
-    transform:rotate(360deg);
-  }
-}
-
-.animate-spin{
-  animation:spin 1s linear infinite;
-}
-
-@media(max-width:768px){
-
-  nav{
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:10px
-  }
-
-  .menu-img{
-    height:180px!important
-  }
-
-  iframe{
-    height:280px!important
-  }
-
-}
-</style>
+    * { scroll-behavior: smooth; }
+    body { font-family: 'Be Vietnam Pro', sans-serif; }
+    .hero-gradient { background: linear-gradient(135deg, #1a120b 0%, #3d2a1a 40%, #5c3d22 100%); }
+    .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -12px rgba(209, 125, 58, 0.25); }
+    .badge-new { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .cart-badge { animation: bounce 0.5s ease; }
+    @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+    .modal-overlay { background: rgba(0,0,0,0.65); backdrop-filter: blur(5px); }
+    .product-img { transition: transform 0.5s ease; }
+    .card-hover:hover .product-img { transform: scale(1.08); }
+    .nav-link { position: relative; }
+    .nav-link::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px; background: #d17d3a; transition: width 0.3s ease; }
+    .nav-link:hover::after { width: 100%; }
+    .qr-box { background: #fff; border: 3px dashed #d17d3a; }
+    .status-step.active { color: #c2662f; }
+    .status-step.done { color: #16a34a; }
+    .status-line.done { background: #16a34a; }
+  </style>
 </head>
-<body class="bg-gray-900 text-white">
-  <!-- Splash Screen -->
-<div id="loader"
-class="fixed inset-0 bg-black flex flex-col items-center justify-center z-[9999]">
+<body class="bg-stone-50 text-stone-800">
 
-  <div class="w-24 h-24 border-4 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
-
-  <h1 class="mt-6 text-3xl text-yellow-300 font-bold title-font">
-    Tiệm T&N
-  </h1>
-
-  <p class="text-gray-300 mt-2">
-    Đang tải...
-  </p>
-
-  <div class="w-64 h-2 bg-gray-700 rounded-full mt-6 overflow-hidden">
-    <div id="progressBar"
-    class="h-full bg-yellow-400 w-0 transition-all duration-300"></div>
-  </div>
-
-</div>
   <!-- Header -->
-  <header class="bg-black/80 backdrop-blur fixed w-full z-50">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between px-4 py-3">
-      <div class="flex items-center space-x-3">
-        <img src="https://i.imgur.com/2yaf2wb.png" alt="Logo Tiệm T&N" class="h-10 w-10 rounded-full">
-        <span class="text-xl font-bold title-font">Tiệm T&N</span>
+  <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-md shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <a href="#" class="flex items-center gap-2 group">
+          <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center shadow-lg group-hover:scale-105 transition">
+            <i class="fas fa-mug-hot text-white text-lg md:text-xl"></i>
+          </div>
+          <div>
+            <span class="text-xl md:text-2xl font-bold text-primary-800 tracking-tight">T&N Cafe</span>
+            <p class="text-[10px] md:text-xs text-primary-500 -mt-1 font-medium">Đồ ăn vặt & Thức uống</p>
+          </div>
+        </a>
+        <nav class="hidden md:flex items-center gap-8">
+          <a href="#home" class="nav-link text-stone-700 hover:text-primary-600 font-medium transition">Trang chủ</a>
+          <a href="#menu" class="nav-link text-stone-700 hover:text-primary-600 font-medium transition">Thực đơn</a>
+          <a href="#about" class="nav-link text-stone-700 hover:text-primary-600 font-medium transition">Về chúng tôi</a>
+          <a href="#contact" class="nav-link text-stone-700 hover:text-primary-600 font-medium transition">Liên hệ</a>
+        </nav>
+        <div class="flex items-center gap-3">
+          <button onclick="toggleCart()" class="relative p-2.5 rounded-full bg-primary-50 hover:bg-primary-100 text-primary-700 transition">
+            <i class="fas fa-shopping-bag text-lg"></i>
+            <span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center hidden">0</span>
+          </button>
+          <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-full bg-stone-100 text-stone-700">
+            <i class="fas fa-bars text-lg" id="menu-icon"></i>
+          </button>
+        </div>
       </div>
-      <nav class="text-sm md:text-base">
-        <a href="#home" class="hover:text-yellow-300">Trang chủ</a>
-        <a href="#about" class="hover:text-yellow-300">Giới thiệu</a>
-        <a href="#menu" class="hover:text-yellow-300">Menu</a>
-        <a href="#contact" class="hover:text-yellow-300">Liên hệ</a>
-      </nav>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-stone-100">
+      <div class="px-4 py-3 space-y-1">
+        <a href="#home" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg hover:bg-primary-50 text-stone-700 font-medium">Trang chủ</a>
+        <a href="#menu" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg hover:bg-primary-50 text-stone-700 font-medium">Thực đơn</a>
+        <a href="#about" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg hover:bg-primary-50 text-stone-700 font-medium">Về chúng tôi</a>
+        <a href="#contact" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg hover:bg-primary-50 text-stone-700 font-medium">Liên hệ</a>
+      </div>
     </div>
   </header>
 
   <!-- Hero -->
-  <section id="home"
-class="min-h-screen bg-cover bg-center flex items-center justify-center text-center px-4">
-
-<div class="bg-black/60 backdrop-blur-sm p-6 md:p-8 rounded-2xl max-w-2xl" data-aos="zoom-in">
-
-<h1 id="heroTitle"
-class="text-3xl sm:text-5xl md:text-6xl font-bold mb-4 title-font text-yellow-300">
-Chào mừng đến Tiệm T&N
-</h1>
-
-<div class="overflow-hidden whitespace-nowrap">
-<p class="animate-marquee text-sm sm:text-lg md:text-xl">
-☕ Nơi cà phê gặp cảm xúc • Đồ uống ngon • Ăn vặt hấp dẫn • Không gian thư giãn ☕
-</p>
-</div>
-
-</div>
-
-</section>
-
-  <!-- About -->
-  <section id="about" class="py-16 px-6 md:px-16 bg-gray-800">
-    <h2 class="text-3xl md:text-4xl font-bold text-yellow-300 mb-6 text-center title-font" data-aos="fade-up">Giới Thiệu</h2>
-    <p class="text-center max-w-3xl mx-auto leading-relaxed" data-aos="fade-up" data-aos-delay="100">
-      Tiệm T&N là nơi để bạn thư giãn, trò chuyện cùng bạn bè, thưởng thức những món ăn và thức uống chất lượng với giá phải chăng. Không gian thoáng đãng, âm nhạc nhẹ nhàng và nhân viên thân thiện luôn chờ đón bạn.
-    </p>
-  </section>
-
-  <!-- MENU -->
-  <section id="menu" class="py-16 px-6 md:px-16 bg-gray-900">
-    <h2 class="text-3xl md:text-4xl font-bold text-yellow-300 mb-10 text-center title-font" data-aos="fade-down">Thực Đơn</h2>
-
-    <!-- Đồ uống -->
-    <h3 class="text-2xl font-semibold mb-4 text-center text-green-300" data-aos="fade-right">🥤 Đồ uống</h3>
-    <div class="grid md:grid-cols-3 gap-6 mb-10">
-      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg"data-aos="zoom-in">
-             <!--Thay ảnh vào đây-->
-        <img src="https://i.imgur.com/nlT3aTL.jpeg" class="menu-img w-full h-52 object-cover rounded mb-3">
-        <h4 class="text-xl font-semibold">Matcha Latte</h4>
-        <p class="text-gray-400 text-sm">Thơm béo dịu nhẹ, vị trà xanh tinh tế</p>
-        <p class="text-yellow-300 mt-2 font-bold">20.000đ</p>
-      </div>
-      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="100">
-             <!--Thay ảnh vào đây-->
-        <img src="https://i.imgur.com/ttQ2n4L.jpeg" class="menu-img w-full h-52 object-cover rounded mb-3">
-        <h4 class="text-xl font-semibold">Trà măng cụt</h4>
-        <p class="text-gray-400 text-sm">Thanh mát, chua ngọt dịu nhẹ</p>
-        <p class="text-yellow-300 mt-2 font-bold">22.000đ</p>
-      </div>
-      <div class="menu-card bg-gray-800 p-5 rounded-xl shadow-lg" data-aos="zoom-in" data-aos-delay="200">
-             <!--Thay ảnh vào đây-->
-        <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348" class="menu-img w-full h-52 object-cover rounded mb-3">
-        <h4 class="text-xl font-semibold">Cà phê sữa đá</h4>
-        <p class="text-gray-400 text-sm">Truyền thống, đậm vị Việt</p>
-        <p class="text-yellow-300 mt-2 font-bold">20.000đ</p>
+  <section id="home" class="hero-gradient pt-24 md:pt-28 pb-16 md:pb-24 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+      <div class="absolute top-20 left-10 w-72 h-72 bg-primary-400 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-10 right-10 w-96 h-96 bg-accent-500 rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="grid md:grid-cols-2 gap-10 items-center">
+        <div class="text-center md:text-left">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-primary-500/20 text-primary-200 text-sm font-medium mb-4 border border-primary-400/30">
+            <i class="fas fa-fire mr-1"></i> Mới mở cửa – Ưu đãi 15%
+          </span>
+          <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-5">
+            Đồ Ăn Vặt<br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-400">& Thức Uống</span><br>
+            Chuyên Nghiệp
+          </h1>
+          <p class="text-primary-100 text-lg md:text-xl mb-8 max-w-lg mx-auto md:mx-0 leading-relaxed">
+            Cà phê đậm đà • Nước ép tươi mát • Đồ ăn vặt giòn rụm. Giao hàng nhanh – Chất lượng uy tín.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+            <a href="#menu" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-full shadow-lg shadow-primary-500/30 transition transform hover:scale-105">
+              <i class="fas fa-utensils"></i> Xem thực đơn
+            </a>
+            <a href="#contact" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-full border border-white/30 backdrop-blur transition">
+              <i class="fas fa-phone-alt"></i> Liên hệ ngay
+            </a>
+          </div>
+          <div class="flex justify-center md:justify-start gap-8 mt-10">
+            <div class="text-center"><p class="text-2xl md:text-3xl font-bold text-white">50+</p><p class="text-primary-200 text-sm">Món ngon</p></div>
+            <div class="text-center"><p class="text-2xl md:text-3xl font-bold text-white">4.9★</p><p class="text-primary-200 text-sm">Đánh giá</p></div>
+            <div class="text-center"><p class="text-2xl md:text-3xl font-bold text-white">2k+</p><p class="text-primary-200 text-sm">Khách hàng</p></div>
+          </div>
+        </div>
+        <div class="relative hidden md:block">
+          <div class="relative z-10">
+            <div class="w-full aspect-square max-w-md mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white/10 bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center">
+              <div class="text-center p-8">
+                <i class="fas fa-coffee text-8xl text-amber-200 mb-4 opacity-90"></i>
+                <p class="text-white text-xl font-semibold">Cà phê • Nước ép • Đồ vặt</p>
+                <p class="text-primary-200 mt-2">Tươi ngon mỗi ngày</p>
+              </div>
+            </div>
+          </div>
+          <div class="absolute -bottom-6 -left-6 w-32 h-32 bg-amber-400/30 rounded-2xl rotate-12 backdrop-blur"></div>
+          <div class="absolute -top-4 -right-4 w-24 h-24 bg-orange-400/20 rounded-full"></div>
+        </div>
       </div>
     </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="py-12 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+        <button onclick="filterProducts('all')" class="category-btn active group p-5 rounded-2xl bg-primary-50 hover:bg-primary-100 border-2 border-primary-200 transition text-center">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-primary-500 text-white flex items-center justify-center text-2xl group-hover:scale-110 transition"><i class="fas fa-th-large"></i></div>
+          <p class="font-semibold text-primary-800">Tất cả</p>
+        </button>
+        <button onclick="filterProducts('snack')" class="category-btn group p-5 rounded-2xl bg-stone-50 hover:bg-amber-50 border-2 border-transparent hover:border-amber-200 transition text-center">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl group-hover:scale-110 transition"><i class="fas fa-cookie-bite"></i></div>
+          <p class="font-semibold text-stone-700">Đồ ăn vặt</p>
+        </button>
+        <button onclick="filterProducts('coffee')" class="category-btn group p-5 rounded-2xl bg-stone-50 hover:bg-amber-50 border-2 border-transparent hover:border-amber-200 transition text-center">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-2xl group-hover:scale-110 transition"><i class="fas fa-mug-hot"></i></div>
+          <p class="font-semibold text-stone-700">Cà phê</p>
+        </button>
+        <button onclick="filterProducts('drink')" class="category-btn group p-5 rounded-2xl bg-stone-50 hover:bg-amber-50 border-2 border-transparent hover:border-amber-200 transition text-center">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-2xl group-hover:scale-110 transition"><i class="fas fa-glass-whiskey"></i></div>
+          <p class="font-semibold text-stone-700">Nước ép & Giải khát</p>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu -->
+  <section id="menu" class="py-16 md:py-20 bg-stone-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <span class="inline-block px-3 py-1 rounded-full bg-primary-100 text-primary-700 text-sm font-medium mb-3">Thực đơn</span>
+        <h2 class="text-3xl md:text-4xl font-bold text-stone-800 mb-3">Món ngon hôm nay</h2>
+        <p class="text-stone-500 max-w-xl mx-auto">Chọn món yêu thích – Giao hàng tận nơi trong 30 phút</p>
+      </div>
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="py-16 md:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-primary-100 text-primary-700 text-sm font-medium mb-3">Về chúng tôi</span>
+          <h2 class="text-3xl md:text-4xl font-bold text-stone-800 mb-5">Uy tín – Chất lượng – Tận tâm</h2>
+          <p class="text-stone-600 leading-relaxed mb-4">
+            <strong>T&N Cafe</strong> được thành lập với mong muốn mang đến cho khách hàng những trải nghiệm ẩm thực đường phố chất lượng cao: đồ ăn vặt giòn tan, cà phê rang xay nguyên chất, nước ép tươi ép mỗi ngày và các loại nước giải khát thanh mát.
+          </p>
+          <p class="text-stone-600 leading-relaxed mb-6">Chúng tôi cam kết sử dụng nguyên liệu sạch, quy trình chế biến vệ sinh an toàn thực phẩm và phục vụ nhanh chóng, nhiệt tình.</p>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-check"></i></div>
+              <div><p class="font-semibold text-stone-800">Nguyên liệu sạch</p><p class="text-sm text-stone-500">Tươi mới mỗi ngày</p></div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-shipping-fast"></i></div>
+              <div><p class="font-semibold text-stone-800">Giao hàng nhanh</p><p class="text-sm text-stone-500">Trong 30 phút</p></div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-shield-alt"></i></div>
+              <div><p class="font-semibold text-stone-800">An toàn thực phẩm</p><p class="text-sm text-stone-500">Được kiểm định</p></div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-heart"></i></div>
+              <div><p class="font-semibold text-stone-800">Phục vụ tận tâm</p><p class="text-sm text-stone-500">Khách hàng là trung tâm</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-primary-600 to-primary-800 aspect-[4/3] flex items-center justify-center">
+            <div class="text-center text-white p-8">
+              <i class="fas fa-store text-6xl mb-4 opacity-80"></i>
+              <p class="text-2xl font-bold">T&N Cafe</p>
+              <p class="text-primary-200 mt-2">Từ năm 2024</p>
+            </div>
+          </div>
+          <div class="absolute -bottom-5 -right-5 bg-white rounded-2xl shadow-lg p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl"><i class="fas fa-star"></i></div>
+            <div><p class="font-bold text-stone-800">4.9/5</p><p class="text-xs text-stone-500">2.000+ đánh giá</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="py-16 md:py-20 bg-gradient-to-br from-primary-700 to-primary-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <h2 class="text-3xl md:text-4xl font-bold mb-4">Liên hệ đặt hàng</h2>
+          <p class="text-primary-100 text-lg mb-8">Gọi ngay hoặc nhắn tin để được tư vấn và đặt món nhanh chóng!</p>
+          <div class="space-y-5">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center"><i class="fas fa-phone-alt text-xl"></i></div>
+              <div>
+                <p class="text-primary-200 text-sm">Hotline & Zalo</p>
+                <p class="text-xl font-semibold">086 9009 155</p>
+                <p class="text-xl font-semibold">0364 107 026</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center"><i class="fas fa-map-marker-alt text-xl"></i></div>
+              <div>
+                <p class="text-primary-200 text-sm">Địa chỉ</p>
+                <p class="text-lg font-medium">384 Võ Văn Kiệt, Tam Quan Nam</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center"><i class="fas fa-clock text-xl"></i></div>
+              <div>
+                <p class="text-primary-200 text-sm">Giờ mở cửa</p>
+                <p class="text-lg font-medium">7:00 – 22:00 (Tất cả các ngày)</p>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-4 mt-8">
+            <a href="sms:0869009155" class="w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="SMS">
+              <i class="fas fa-sms text-xl"></i>
+            </a>
+            <a href="https://www.facebook.com/share/18zs42XSnJ/" target="_blank" rel="noopener" class="w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="Facebook">
+              <i class="fab fa-facebook-f text-xl"></i>
+            </a>
+            <a href="https://www.facebook.com/share/18zs42XSnJ/" target="_blank" rel="noopener" class="w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="Messenger">
+              <i class="fab fa-facebook-messenger text-xl"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 md:p-8 text-stone-800 shadow-2xl">
+          <h3 class="text-xl font-bold mb-5">Đặt hàng nhanh</h3>
+          <form id="order-form" onsubmit="submitOrder(event)" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-stone-600 mb-1">Họ và tên</label>
+              <input type="text" id="form-name" required placeholder="Nguyễn Văn A" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-stone-600 mb-1">Số điện thoại</label>
+              <input type="tel" id="form-phone" required placeholder="0901 234 567" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-stone-600 mb-1">Địa chỉ giao hàng</label>
+              <input type="text" id="form-address" required placeholder="Số nhà, đường, quận..." class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-stone-600 mb-1">Ghi chú</label>
+              <textarea id="form-note" rows="2" placeholder="Ít đường, thêm đá..." class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-xl shadow-lg transition transform hover:scale-[1.02]">
+              <i class="fas fa-paper-plane mr-2"></i> Gửi đơn hàng
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-stone-900 text-stone-400 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-primary-600 flex items-center justify-center"><i class="fas fa-mug-hot text-white"></i></div>
+          <div>
+            <p class="text-white font-bold text-lg">T&N Cafe</p>
+            <p class="text-xs">Đồ ăn vặt & Thức uống chuyên nghiệp</p>
+          </div>
+        </div>
+        <p class="text-sm text-center">© 2026 T&N Cafe. Tất cả quyền được bảo lưu.</p>
+        <div class="flex gap-4">
+          <a href="https://www.facebook.com/share/18zs42XSnJ/" target="_blank" rel="noopener" class="hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
+          <a href="sms:0869009155" class="hover:text-white transition"><i class="fas fa-sms"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Sidebar -->
+  <div id="cart-overlay" class="fixed inset-0 modal-overlay z-50 hidden" onclick="toggleCart()"></div>
+  <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="flex items-center justify-between p-5 border-b">
+      <h3 class="text-xl font-bold text-stone-800"><i class="fas fa-shopping-bag mr-2 text-primary-600"></i> Giỏ hàng</h3>
+      <button onclick="toggleCart()" class="p-2 rounded-full hover:bg-stone-100"><i class="fas fa-times text-xl"></i></button>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+    <div class="p-5 border-t bg-stone-50">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-stone-600 font-medium">Tổng cộng</span>
+        <span id="cart-total" class="text-2xl font-bold text-primary-700">0đ</span>
+      </div>
+      <button onclick="checkout()" class="w-full py-3.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-xl shadow transition">
+        <i class="fas fa-qrcode mr-2"></i> Thanh toán QR
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== PAYMENT + STATUS MODAL ========== -->
+  <div id="payment-overlay" class="fixed inset-0 modal-overlay z-[60] hidden flex items-center justify-center p-4" onclick="closePaymentModal(event)">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="sticky top-0 bg-white border-b px-5 py-4 flex items-center justify-between rounded-t-3xl z-10">
+        <h3 class="text-xl font-bold text-stone-800"><i class="fas fa-receipt mr-2 text-primary-600"></i> Đơn hàng & Thanh toán</h3>
+        <button onclick="closePaymentModal()" class="p-2 rounded-full hover:bg-stone-100"><i class="fas fa-times text-xl"></i></button>
+      </div>
+
+      <div class="p-5 space-y-5">
+
+        <!-- TRẠNG THÁI ĐƠN HÀNG (cho cả chủ & khách) -->
+        <div class="bg-stone-50 rounded-2xl p-4">
+          <p class="text-sm font-semibold text-stone-700 mb-3">Trạng thái đơn hàng</p>
+          <div class="flex items-center justify-between text-xs">
+            <div id="step1" class="status-step active flex flex-col items-center flex-1">
+              <div class="w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center mb-1"><i class="fas fa-check text-xs"></i></div>
+              <span class="text-center leading-tight">Đã gửi<br>đơn</span>
+            </div>
+            <div id="line1" class="status-line flex-1 h-1 bg-stone-200 mx-1 rounded"></div>
+            <div id="step2" class="status-step flex flex-col items-center flex-1 text-stone-400">
+              <div class="w-8 h-8 rounded-full bg-stone-200 text-stone-500 flex items-center justify-center mb-1"><i class="fas fa-clock text-xs"></i></div>
+              <span class="text-center leading-tight">Chờ<br>xác nhận</span>
+            </div>
+            <div id="line2" class="status-line flex-1 h-1 bg-stone-200 mx-1 rounded"></div>
+            <div id="step3" class="status-step flex flex-col items-center flex-1 text-stone-400">
+              <div class="w-8 h-8 rounded-full bg-stone-200 text-stone-500 flex items-center justify-center mb-1"><i class="fas fa-box text-xs"></i></div>
+              <span class="text-center leading-tight">Đã nhận<br>/ Giao</span>
+            </div>
+          </div>
+          <p id="status-text" class="text-center text-sm text-primary-600 font-medium mt-3">
+            Đơn đã được gửi. Vui lòng chờ chủ quán xác nhận.
+          </p>
+        </div>
+
+        <!-- Tóm tắt đơn -->
+        <div id="payment-summary" class="bg-stone-50 rounded-2xl p-4 text-sm space-y-1 max-h-32 overflow-y-auto"></div>
+
+        <div class="text-center">
+          <p class="text-stone-500 text-sm mb-1">Tổng thanh toán</p>
+          <p id="payment-total" class="text-3xl font-bold text-primary-700">0đ</p>
+        </div>
+
+        <!-- ========== ẢNH QR CHUYỂN KHOẢN ========== -->
+        <!-- 
+          ★★★ HƯỚNG DẪN THAY ẢNH QR ★★★
+          1. Chụp / tải ảnh mã QR chuyển khoản của bạn.
+          2. Đổi tên file thành:  qr.png
+          3. Copy file qr.png vào CÙNG THƯ MỤC với file index.html
+          4. Mở lại trang web → ảnh QR sẽ hiện ra.
+          (Hoặc đổi dòng src="qr.png" bên dưới thành link ảnh của bạn)
+        -->
+        <div class="qr-box rounded-2xl p-4 text-center">
+          <p class="text-sm font-medium text-primary-700 mb-3">Quét mã QR để chuyển khoản</p>
+          <img src=" https://cdn.phototourl.com/free/2026-07-25-a2c6d6fc-501f-4be6-9f45-35ad8c97c952.jpg" alt="Mã QR chuyển khoản T&N Cafe"
+               class="mx-auto w-52 h-52 object-contain rounded-xl shadow-md bg-white"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+          <!-- Hiện khi chưa có file qr.png -->
+          <div style="display:none" class="w-52 h-52 mx-auto rounded-xl bg-stone-100 flex flex-col items-center justify-center text-stone-400 text-sm border-2 border-dashed border-stone-300">
+            <i class="fas fa-qrcode text-4xl mb-2"></i>
+            <p class="font-medium">Chưa có ảnh QR</p>
+            <p class="text-xs mt-1 px-3 text-center">Đặt file <b>qr.png</b><br>cùng thư mục với index.html</p>
+          </div>
+          <p class="text-xs text-stone-500 mt-3">Mở app ngân hàng → Quét mã → Xác nhận</p>
+        </div>
+
+        <!-- Thông tin tài khoản -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2 text-sm">
+          <p class="font-semibold text-amber-800 flex items-center gap-2"><i class="fas fa-university"></i> Thông tin chuyển khoản</p>
+          <div class="grid grid-cols-[110px_1fr] gap-y-1.5 text-stone-700">
+            <span class="text-stone-500">Ngân hàng:</span>
+            <span class="font-medium" id="bank-name">Vietcombank</span>
+            <span class="text-stone-500">Số tài khoản:</span>
+            <span class="font-medium select-all" id="bank-account">1055256568</span>
+            <span class="text-stone-500">Chủ tài khoản:</span>
+            <span class="font-medium" id="bank-owner">T&N CAFE</span>
+            <span class="text-stone-500">Nội dung CK:</span>
+            <span class="font-medium text-primary-700" id="bank-content">TEN DON HANG + SĐT</span>
+          </div>
+          <p class="text-xs text-amber-700 mt-2"><i class="fas fa-info-circle"></i> Sau khi chuyển khoản, gửi ảnh bill qua SMS hoặc Facebook để được xác nhận nhanh.</p>
+        </div>
+
+        <!-- Chọn cách gửi đơn: SMS hoặc Facebook -->
+        <div class="space-y-3">
+          <p class="text-sm font-semibold text-stone-700 text-center">Gửi đơn hàng cho chủ quán qua:</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="sendViaSMS()" class="py-3.5 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow transition flex items-center justify-center gap-2">
+              <i class="fas fa-sms"></i> SMS
+            </button>
+            <button onclick="sendViaFacebook()" class="py-3.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold rounded-xl shadow transition flex items-center justify-center gap-2">
+              <i class="fab fa-facebook-messenger"></i> Facebook
+            </button>
+          </div>
+
+          <button onclick="markAsConfirmed()" class="w-full py-3 bg-amber-100 hover:bg-amber-200 text-amber-800 font-medium rounded-xl transition text-sm">
+            <i class="fas fa-check-double mr-1"></i> Chủ quán đã xác nhận đơn
+          </button>
+          <button onclick="markAsReceived()" class="w-full py-3 bg-green-100 hover:bg-green-200 text-green-800 font-medium rounded-xl transition text-sm">
+            <i class="fas fa-box-open mr-1"></i> Đã nhận hàng
+          </button>
+
+          <button onclick="finishOrder()" class="w-full py-3 border-2 border-stone-200 hover:bg-stone-50 text-stone-700 font-medium rounded-xl transition">
+            Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-stone-800 text-white px-6 py-3 rounded-full shadow-lg z-[70] opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 max-w-[90vw]">
+    <i class="fas fa-check-circle text-green-400"></i>
+    <span id="toast-msg">Đã thêm vào giỏ hàng</span>
+  </div>
+
+  <script>
+    // ========== CONFIG – SỬA TẠI ĐÂY ==========
+    const OWNER_PHONE = "0869009155";
+    const FB_LINK     = "https://www.facebook.com/share/18zs42XSnJ/";
+    const BANK_NAME   = "Vietcombank";
+    const BANK_ACCOUNT = "1055256568";
+    const BANK_OWNER  = "T&N CAFE";
+
+    const products = [
+      { id: 1, name: "Khoai tây chiên", price: 35000, category: "snack", desc: "Giòn rụm, vàng ươm", emoji: "🍟", badge: "Bán chạy" },
+      { id: 2, name: "Bánh tráng trộn", price: 25000, category: "snack", desc: "Đặc sản Sài Gòn", emoji: "🥗", badge: "Hot" },
+      { id: 3, name: "Xúc xích nướng", price: 20000, category: "snack", desc: "Thơm lừng, đậm vị", emoji: "🌭" },
+      { id: 4, name: "Bắp rang bơ", price: 30000, category: "snack", desc: "Bơ thơm, bắp giòn", emoji: "🍿" },
+      { id: 5, name: "Gà rán giòn", price: 45000, category: "snack", desc: "Da giòn, thịt mềm", emoji: "🍗", badge: "Mới" },
+      { id: 6, name: "Snack rong biển", price: 18000, category: "snack", desc: "Nhẹ nhàng, giòn tan", emoji: "🍘" },
+      { id: 7, name: "Cà phê sữa đá", price: 25000, category: "coffee", desc: "Đậm đà, béo ngậy", emoji: "☕", badge: "Best seller" },
+      { id: 8, name: "Bạc xỉu", price: 28000, category: "coffee", desc: "Ngọt nhẹ, thơm sữa", emoji: "🥛" },
+      { id: 9, name: "Americano", price: 30000, category: "coffee", desc: "Mạnh mẽ, tinh khiết", emoji: "☕" },
+      { id: 10, name: "Cappuccino", price: 35000, category: "coffee", desc: "Bọt sữa mịn màng", emoji: "☕", badge: "Mới" },
+      { id: 11, name: "Cà phê đen đá", price: 20000, category: "coffee", desc: "Đậm vị truyền thống", emoji: "☕" },
+      { id: 12, name: "Nước ép cam", price: 30000, category: "drink", desc: "Tươi 100%, không đường", emoji: "🍊" },
+      { id: 13, name: "Nước ép dưa hấu", price: 28000, category: "drink", desc: "Mát lạnh, ngọt tự nhiên", emoji: "🍉" },
+      { id: 14, name: "Sinh tố bơ", price: 35000, category: "drink", desc: "Béo mịn, thơm bơ", emoji: "🥑", badge: "Hot" },
+      { id: 15, name: "Trà sữa trân châu", price: 32000, category: "drink", desc: "Trân châu dai ngon", emoji: "🧋", badge: "Bán chạy" },
+      { id: 16, name: "Soda chanh", price: 25000, category: "drink", desc: "Sảng khoái tức thì", emoji: "🍋" },
+      { id: 17, name: "Nước ép táo", price: 30000, category: "drink", desc: "Táo xanh tươi mát", emoji: "🍎" },
+      { id: 18, name: "Matcha latte", price: 38000, category: "drink", desc: "Matcha Nhật Bản", emoji: "🍵", badge: "Mới" },
+    ];
+
+    let cart = [];
+    let lastOrderInfo = null;
+    let orderStatus = 1; // 1=đã gửi, 2=chờ xác nhận, 3=đã nhận
+
+    function formatPrice(num) {
+      return new Intl.NumberFormat("vi-VN").format(num) + "đ";
+    }
+
+    function renderProducts(filter = "all") {
+      const grid = document.getElementById("products-grid");
+      const filtered = filter === "all" ? products : products.filter(p => p.category === filter);
+      grid.innerHTML = filtered.map(p => `
+        <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-md border border-stone-100 group">
+          <div class="relative h-44 bg-gradient-to-br from-stone-100 to-stone-200 flex items-center justify-center overflow-hidden">
+            <span class="product-img text-7xl">${p.emoji}</span>
+            ${p.badge ? `<span class="absolute top-3 left-3 badge-new text-white text-xs font-bold px-2.5 py-1 rounded-full">${p.badge}</span>` : ""}
+          </div>
+          <div class="p-4">
+            <h3 class="font-semibold text-stone-800 text-lg mb-1">${p.name}</h3>
+            <p class="text-stone-500 text-sm mb-3">${p.desc}</p>
+            <div class="flex items-center justify-between">
+              <span class="text-primary-600 font-bold text-lg">${formatPrice(p.price)}</span>
+              <button onclick="addToCart(${p.id})" class="w-10 h-10 rounded-full bg-primary-500 hover:bg-primary-600 text-white flex items-center justify-center transition shadow-md hover:shadow-lg transform hover:scale-110">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filterProducts(cat) {
+      document.querySelectorAll(".category-btn").forEach(btn => {
+        btn.classList.remove("active", "bg-primary-50", "border-primary-200");
+        btn.classList.add("bg-stone-50", "border-transparent");
+      });
+      event.currentTarget.classList.add("active", "bg-primary-50", "border-primary-200");
+      event.currentTarget.classList.remove("bg-stone-50", "border-transparent");
+      renderProducts(cat);
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...product, qty: 1 });
+      updateCartUI();
+      showToast(`Đã thêm "${product.name}" vào giỏ`);
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const countEl = document.getElementById("cart-count");
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      if (totalQty > 0) {
+        countEl.textContent = totalQty;
+        countEl.classList.remove("hidden");
+        countEl.classList.add("cart-badge");
+        setTimeout(() => countEl.classList.remove("cart-badge"), 500);
+      } else countEl.classList.add("hidden");
+
+      const itemsEl = document.getElementById("cart-items");
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<div class="text-center py-16 text-stone-400"><i class="fas fa-shopping-bag text-5xl mb-4 opacity-30"></i><p>Giỏ hàng trống</p><p class="text-sm mt-1">Thêm món ngon vào nhé!</p></div>`;
+      } else {
+        itemsEl.innerHTML = cart.map(item => `
+          <div class="flex gap-3 items-center bg-stone-50 rounded-xl p-3">
+            <div class="w-14 h-14 rounded-lg bg-white flex items-center justify-center text-3xl shadow-sm">${item.emoji}</div>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-stone-800 truncate">${item.name}</p>
+              <p class="text-primary-600 font-medium text-sm">${formatPrice(item.price)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="changeQty(${item.id}, -1)" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center hover:bg-stone-100"><i class="fas fa-minus text-xs"></i></button>
+              <span class="w-6 text-center font-semibold">${item.qty}</span>
+              <button onclick="changeQty(${item.id}, 1)" class="w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center hover:bg-primary-600"><i class="fas fa-plus text-xs"></i></button>
+            </div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("cart-total").textContent = formatPrice(cart.reduce((s, i) => s + i.price * i.qty, 0));
+    }
+
+    function toggleCart() {
+      const sidebar = document.getElementById("cart-sidebar");
+      const overlay = document.getElementById("cart-overlay");
+      const isOpen = !sidebar.classList.contains("translate-x-full");
+      if (isOpen) {
+        sidebar.classList.add("translate-x-full");
+        overlay.classList.add("hidden");
+      } else {
+        sidebar.classList.remove("translate-x-full");
+        overlay.classList.remove("hidden");
+      }
+    }
+
+    function checkout() {
+      if (cart.length === 0) { showToast("Giỏ hàng đang trống!"); return; }
+      const name = document.getElementById("form-name")?.value?.trim() || "Khách";
+      const phone = document.getElementById("form-phone")?.value?.trim() || "";
+      const address = document.getElementById("form-address")?.value?.trim() || "";
+      const note = document.getElementById("form-note")?.value?.trim() || "";
+      openPaymentModal({ name, phone, address, note });
+      toggleCart();
+    }
+
+    function openPaymentModal(customerInfo = {}) {
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      lastOrderInfo = { ...customerInfo, cart: [...cart], total };
+      orderStatus = 1;
+      updateStatusUI();
+
+      document.getElementById("payment-summary").innerHTML = cart.map(i =>
+        `<div class="flex justify-between"><span>${i.emoji} ${i.name} × ${i.qty}</span><span>${formatPrice(i.price * i.qty)}</span></div>`
+      ).join("") + (customerInfo.name && customerInfo.name !== "Khách"
+        ? `<div class="border-t pt-2 mt-2 text-stone-600"><b>${customerInfo.name}</b> | ${customerInfo.phone || ""}<br>${customerInfo.address || ""}</div>`
+        : "");
+
+      document.getElementById("payment-total").textContent = formatPrice(total);
+      document.getElementById("bank-name").textContent = BANK_NAME;
+      document.getElementById("bank-account").textContent = BANK_ACCOUNT;
+      document.getElementById("bank-owner").textContent = BANK_OWNER;
+      document.getElementById("bank-content").textContent = customerInfo.phone ? `TEN CAFE ${customerInfo.phone}` : "TEN CAFE";
+
+      document.getElementById("payment-overlay").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closePaymentModal(e) {
+      if (e && e.target !== e.currentTarget && e.type === "click") return;
+      document.getElementById("payment-overlay").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function finishOrder() {
+      closePaymentModal();
+      if (orderStatus >= 2) {
+        showToast("Cảm ơn bạn đã đặt hàng tại T&N Cafe!");
+        cart = [];
+        updateCartUI();
+        const form = document.getElementById("order-form");
+        if (form) form.reset();
+      } else {
+        showToast("Đơn hàng đang chờ xác nhận từ chủ quán.");
+      }
+    }
+
+    // ===== TRẠNG THÁI ĐƠN HÀNG =====
+    function updateStatusUI() {
+      const step1 = document.getElementById("step1");
+      const step2 = document.getElementById("step2");
+      const step3 = document.getElementById("step3");
+      const line1 = document.getElementById("line1");
+      const line2 = document.getElementById("line2");
+      const statusText = document.getElementById("status-text");
+
+      // Reset
+      [step1, step2, step3].forEach(s => {
+        s.classList.remove("active", "done");
+        s.querySelector("div").className = "w-8 h-8 rounded-full bg-stone-200 text-stone-500 flex items-center justify-center mb-1";
+      });
+      line1.classList.remove("done");
+      line2.classList.remove("done");
+
+      if (orderStatus >= 1) {
+        step1.classList.add("done");
+        step1.querySelector("div").className = "w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mb-1";
+        step1.querySelector("div").innerHTML = '<i class="fas fa-check text-xs"></i>';
+      }
+      if (orderStatus >= 2) {
+        line1.classList.add("done");
+        step2.classList.add("done");
+        step2.querySelector("div").className = "w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mb-1";
+        step2.querySelector("div").innerHTML = '<i class="fas fa-check text-xs"></i>';
+        statusText.textContent = "Chủ quán đã xác nhận đơn. Đang chuẩn bị / giao hàng.";
+        statusText.className = "text-center text-sm text-green-600 font-medium mt-3";
+      }
+      if (orderStatus >= 3) {
+        line2.classList.add("done");
+        step3.classList.add("done");
+        step3.querySelector("div").className = "w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mb-1";
+        step3.querySelector("div").innerHTML = '<i class="fas fa-check text-xs"></i>';
+        statusText.textContent = "Đã nhận hàng. Cảm ơn bạn!";
+        statusText.className = "text-center text-sm text-green-600 font-medium mt-3";
+      }
+      if (orderStatus === 1) {
+        step2.classList.add("active");
+        step2.querySelector("div").className = "w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center mb-1";
+        step2.querySelector("div").innerHTML = '<i class="fas fa-clock text-xs"></i>';
+        statusText.textContent = "Đơn đã được gửi. Vui lòng gửi đơn hàng qua Zalo hoặc Facebook chờ chủ quán xác nhận qua Zalo/Facebook.Cảm ơn bạn!";
+        statusText.className = "text-center text-sm text-primary-600 font-medium mt-3";
+      }
+    }
+
+    function markAsConfirmed() {
+      orderStatus = 2;
+      updateStatusUI();
+      showToast("Đơn hàng đã được chủ quán xác nhận!");
+    }
+
+    function markAsReceived() {
+      orderStatus = 3;
+      updateStatusUI();
+      showToast("Cảm ơn bạn đã nhận hàng!");
+    }
+
+    // ===== TẠO NỘI DUNG ĐƠN =====
+    function buildOrderMessage() {
+      if (!lastOrderInfo) return "";
+      const { name, phone, address, note, cart, total } = lastOrderInfo;
+      let msg = `🛒 ĐƠN HÀNG MỚI - T&N Cafe\n----------------\n`;
+      cart.forEach(i => { msg += `${i.emoji} ${i.name} x${i.qty} = ${formatPrice(i.price * i.qty)}\n`; });
+      msg += `----------------\nTỔNG: ${formatPrice(total)}\n`;
+      if (name) msg += `Khách: ${name}\n`;
+      if (phone) msg += `SĐT: ${phone}\n`;
+      if (address) msg += `Địa chỉ: ${address}\n`;
+      if (note) msg += `Ghi chú: ${note}\n`;
+      msg += `\n(Vui lòng xác nhận đơn)`;
+      return msg;
+    }
+
+    // Gửi qua SMS
+    function sendViaSMS() {
+      const msg = buildOrderMessage();
+      if (!msg) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+      window.location.href = `sms:${OWNER_PHONE}?body=${encodeURIComponent(msg)}`;
+      orderStatus = 1;
+      updateStatusUI();
+      showToast("Đã mở SMS + copy đơn hàng. Gửi tin nhắn cho chủ quán!");
+    }
+
+    // Gửi qua Facebook
+    function sendViaFacebook() {
+      const msg = buildOrderMessage();
+      if (!msg) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(msg).then(() => {
+          showToast("Đã copy đơn hàng! Dán vào Messenger gửi cho chủ quán");
+        }).catch(() => showToast("Đã mở Facebook"));
+      } else {
+        showToast("Đã mở Facebook – hãy gửi tin nhắn");
+      }
+      window.open(FB_LINK, "_blank");
+      orderStatus = 1;
+      updateStatusUI();
+    }
+
+    // Form đặt hàng nhanh
+    function submitOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById("form-name").value.trim();
+      const phone = document.getElementById("form-phone").value.trim();
+      const address = document.getElementById("form-address").value.trim();
+      const note = document.getElementById("form-note").value.trim();
+
+      if (cart.length === 0) {
+        // Không có giỏ → mở lựa chọn gửi
+        lastOrderInfo = { name, phone, address, note, cart: [], total: 0 };
+        const msg = `Xin chào T&N Cafe!\nTôi là ${name}\nSĐT: ${phone}\nĐịa chỉ: ${address}\nGhi chú: ${note || "Không"}\nTôi muốn đặt hàng, vui lòng tư vấn giúp.`;
+        if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+        // Hiện modal đơn giản hoặc hỏi
+        if (confirm("Bạn muốn gửi qua SMS hay Facebook?\n\nOK = SMS\nCancel = Facebook")) {
+          window.location.href = `sms:${OWNER_PHONE}?body=${encodeURIComponent(msg)}`;
+          showToast("Đã mở SMS!");
+        } else {
+          window.open(FB_LINK, "_blank");
+          showToast("Đã mở Facebook + copy tin nhắn!");
+        }
+        e.target.reset();
+        return;
+      }
+      openPaymentModal({ name, phone, address, note });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("opacity-0", "pointer-events-none");
+      toast.classList.add("opacity-100");
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "pointer-events-none");
+        toast.classList.remove("opacity-100");
+      }, 3200);
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById("mobile-menu");
+      const icon = document.getElementById("menu-icon");
+      menu.classList.toggle("hidden");
+      icon.classList.toggle("fa-bars");
+      icon.classList.toggle("fa-times");
+    }
+
+    renderProducts();
+    updateCartUI();
+
+    window.addEventListener("scroll", () => {
+      const header = document.getElementById("header");
+      if (window.scrollY > 20) header.classList.add("shadow-md");
+      else header.classList.remove("shadow-md");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closePaymentModal();
+    });
+  </script>
+</body>
+</html>
 
     <!-- Đồ ăn nhẹ -->
     <h3 class="text-2xl font-semibold mb-4 text-center text-pink-300" data-aos="fade-right">🍰 Đồ ăn nhẹ</h3>
