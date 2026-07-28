@@ -8,6 +8,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -33,12 +36,18 @@
     .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -12px rgba(209, 125, 58, 0.25); }
     .badge-new { background: linear-gradient(90deg, #ef4444, #f97316); }
     .cart-badge { animation: bounce 0.5s ease; }
-    @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
     .modal-overlay { background: rgba(0,0,0,0.65); backdrop-filter: blur(5px); }
     .product-img { transition: transform 0.5s ease; }
     .card-hover:hover .product-img { transform: scale(1.08); }
     .nav-link { position: relative; }
-    .nav-link::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px; background: #d17d3a; transition: width 0.3s ease; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px;
+      background: #d17d3a; transition: width 0.3s ease;
+    }
     .nav-link:hover::after { width: 100%; }
     .qr-box { background: #fff; border: 3px dashed #d17d3a; }
     .status-step.active { color: #c2662f; }
@@ -66,6 +75,7 @@
           <a href="#menu" class="nav-link text-stone-700 hover:text-primary-600 font-medium transition">Thực đơn</a>
           <a href="#about" class="nav-link text-stone-700 hover:text-primary-600 font-medium transition">Về chúng tôi</a>
           <a href="#contact" class="nav-link text-stone-700 hover:text-primary-600 font-medium transition">Liên hệ</a>
+          <a href="#track" class="nav-link text-stone-700 hover:text-primary-600 font-medium transition">Theo dõi đơn</a>
         </nav>
         <div class="flex items-center gap-3">
           <button onclick="toggleCart()" class="relative p-2.5 rounded-full bg-primary-50 hover:bg-primary-100 text-primary-700 transition">
@@ -84,6 +94,7 @@
         <a href="#menu" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg hover:bg-primary-50 text-stone-700 font-medium">Thực đơn</a>
         <a href="#about" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg hover:bg-primary-50 text-stone-700 font-medium">Về chúng tôi</a>
         <a href="#contact" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg hover:bg-primary-50 text-stone-700 font-medium">Liên hệ</a>
+        <a href="#track" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg hover:bg-primary-50 text-stone-700 font-medium">Theo dõi đơn</a>
       </div>
     </div>
   </header>
@@ -222,6 +233,22 @@
     </div>
   </section>
 
+  <!-- Track Order Section -->
+  <section id="track" class="py-16 md:py-20 bg-stone-100">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <span class="inline-block px-3 py-1 rounded-full bg-primary-100 text-primary-700 text-sm font-medium mb-3">Theo dõi đơn hàng</span>
+      <h2 class="text-3xl md:text-4xl font-bold text-stone-800 mb-3">Nhập mã đơn để xem trạng thái</h2>
+      <p class="text-stone-500 mb-8">Mã đơn được gửi cho bạn sau khi đặt hàng thành công</p>
+      <div class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+        <input type="text" id="track-order-id" placeholder="VD: TN-20260727-143022" class="flex-1 px-4 py-3.5 rounded-xl border border-stone-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition text-center font-medium" />
+        <button onclick="trackOrder()" class="px-6 py-3.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-xl shadow transition">
+          <i class="fas fa-search mr-2"></i> Tra cứu
+        </button>
+      </div>
+      <div id="track-result" class="mt-8 hidden"></div>
+    </div>
+  </section>
+
   <!-- Contact -->
   <section id="contact" class="py-16 md:py-20 bg-gradient-to-br from-primary-700 to-primary-900 text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -265,7 +292,6 @@
             </a>
           </div>
         </div>
-
         <div class="bg-white rounded-3xl p-6 md:p-8 text-stone-800 shadow-2xl">
           <h3 class="text-xl font-bold mb-5">Đặt hàng nhanh</h3>
           <form id="order-form" onsubmit="submitOrder(event)" class="space-y-4">
@@ -309,6 +335,7 @@
         <div class="flex gap-4">
           <a href="https://www.facebook.com/share/18zs42XSnJ/" target="_blank" rel="noopener" class="hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
           <a href="sms:0869009155" class="hover:text-white transition"><i class="fas fa-sms"></i></a>
+          <button onclick="showAdminLogin()" class="hover:text-white transition text-xs" title="Admin">Admin</button>
         </div>
       </div>
     </div>
@@ -328,22 +355,27 @@
         <span id="cart-total" class="text-2xl font-bold text-primary-700">0đ</span>
       </div>
       <button onclick="checkout()" class="w-full py-3.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-xl shadow transition">
-        <i class="fas fa-qrcode mr-2"></i> Thanh toán QR
+        <i class="fas fa-qrcode mr-2"></i> Thanh toán & Đặt hàng
       </button>
     </div>
   </div>
 
-  <!-- ========== PAYMENT + STATUS MODAL ========== -->
+  <!-- Payment + Status Modal -->
   <div id="payment-overlay" class="fixed inset-0 modal-overlay z-[60] hidden flex items-center justify-center p-4" onclick="closePaymentModal(event)">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
       <div class="sticky top-0 bg-white border-b px-5 py-4 flex items-center justify-between rounded-t-3xl z-10">
         <h3 class="text-xl font-bold text-stone-800"><i class="fas fa-receipt mr-2 text-primary-600"></i> Đơn hàng & Thanh toán</h3>
         <button onclick="closePaymentModal()" class="p-2 rounded-full hover:bg-stone-100"><i class="fas fa-times text-xl"></i></button>
       </div>
-
       <div class="p-5 space-y-5">
+        <!-- Mã đơn -->
+        <div class="bg-primary-50 border border-primary-200 rounded-2xl p-4 text-center">
+          <p class="text-sm text-primary-600 mb-1">Mã đơn hàng của bạn</p>
+          <p id="order-id-display" class="text-2xl font-bold text-primary-800 tracking-wide select-all">—</p>
+          <p class="text-xs text-stone-500 mt-1">Lưu mã này để theo dõi đơn hàng</p>
+        </div>
 
-        <!-- TRẠNG THÁI ĐƠN HÀNG (cho cả chủ & khách) -->
+        <!-- Trạng thái đơn hàng -->
         <div class="bg-stone-50 rounded-2xl p-4">
           <p class="text-sm font-semibold text-stone-700 mb-3">Trạng thái đơn hàng</p>
           <div class="flex items-center justify-between text-xs">
@@ -359,7 +391,7 @@
             <div id="line2" class="status-line flex-1 h-1 bg-stone-200 mx-1 rounded"></div>
             <div id="step3" class="status-step flex flex-col items-center flex-1 text-stone-400">
               <div class="w-8 h-8 rounded-full bg-stone-200 text-stone-500 flex items-center justify-center mb-1"><i class="fas fa-box text-xs"></i></div>
-              <span class="text-center leading-tight">Đã nhận<br>/ Giao</span>
+              <span class="text-center leading-tight">Đang giao<br>/ Hoàn tất</span>
             </div>
           </div>
           <p id="status-text" class="text-center text-sm text-primary-600 font-medium mt-3">
@@ -369,27 +401,15 @@
 
         <!-- Tóm tắt đơn -->
         <div id="payment-summary" class="bg-stone-50 rounded-2xl p-4 text-sm space-y-1 max-h-32 overflow-y-auto"></div>
-
         <div class="text-center">
           <p class="text-stone-500 text-sm mb-1">Tổng thanh toán</p>
           <p id="payment-total" class="text-3xl font-bold text-primary-700">0đ</p>
         </div>
 
-        <!-- ========== ẢNH QR CHUYỂN KHOẢN ========== -->
-        <!-- 
-          ★★★ HƯỚNG DẪN THAY ẢNH QR ★★★
-          1. Chụp / tải ảnh mã QR chuyển khoản của bạn.
-          2. Đổi tên file thành:  qr.png
-          3. Copy file qr.png vào CÙNG THƯ MỤC với file index.html
-          4. Mở lại trang web → ảnh QR sẽ hiện ra.
-          (Hoặc đổi dòng src="qr.png" bên dưới thành link ảnh của bạn)
-        -->
+        <!-- QR -->
         <div class="qr-box rounded-2xl p-4 text-center">
           <p class="text-sm font-medium text-primary-700 mb-3">Quét mã QR để chuyển khoản</p>
-          <img src=" https://cdn.phototourl.com/free/2026-07-25-a2c6d6fc-501f-4be6-9f45-35ad8c97c952.jpg" alt="Mã QR chuyển khoản T&N Cafe"
-               class="mx-auto w-52 h-52 object-contain rounded-xl shadow-md bg-white"
-               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-          <!-- Hiện khi chưa có file qr.png -->
+          <img src="https://cdn.phototourl.com/free/2026-07-25-a2c6d6fc-501f-4be6-9f45-35ad8c97c952.jpg" alt="Mã QR chuyển khoản T&N Cafe" class="mx-auto w-52 h-52 object-contain rounded-xl shadow-md bg-white" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
           <div style="display:none" class="w-52 h-52 mx-auto rounded-xl bg-stone-100 flex flex-col items-center justify-center text-stone-400 text-sm border-2 border-dashed border-stone-300">
             <i class="fas fa-qrcode text-4xl mb-2"></i>
             <p class="font-medium">Chưa có ảnh QR</p>
@@ -414,9 +434,9 @@
           <p class="text-xs text-amber-700 mt-2"><i class="fas fa-info-circle"></i> Sau khi chuyển khoản, gửi ảnh bill qua Zalo hoặc Facebook để được xác nhận nhanh.</p>
         </div>
 
-        <!-- Chọn cách gửi đơn: SMS hoặc Facebook -->
+        <!-- Nút gửi đơn (backup) -->
         <div class="space-y-3">
-          <p class="text-sm font-semibold text-stone-700 text-center">Gửi đơn hàng cho chủ quán qua:</p>
+          <p class="text-sm font-semibold text-stone-700 text-center">Gửi đơn hàng (nếu cần):</p>
           <div class="grid grid-cols-2 gap-3">
             <button onclick="sendViaSMS()" class="py-3.5 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow transition flex items-center justify-center gap-2">
               <i class="fas fa-sms"></i> SMS
@@ -425,20 +445,69 @@
               <i class="fab fa-facebook-messenger"></i> Facebook
             </button>
           </div>
-
-          <button onclick="markAsConfirmed()" class="w-full py-3 bg-amber-100 hover:bg-amber-200 text-amber-800 font-medium rounded-xl transition text-sm">
-            <i class="fas fa-check-double mr-1"></i> Chủ quán đã xác nhận đơn
-          </button>
-          <button onclick="markAsReceived()" class="w-full py-3 bg-green-100 hover:bg-green-200 text-green-800 font-medium rounded-xl transition text-sm">
-            <i class="fas fa-box-open mr-1"></i> Đã nhận hàng
-          </button>
-
           <button onclick="finishOrder()" class="w-full py-3 border-2 border-stone-200 hover:bg-stone-50 text-stone-700 font-medium rounded-xl transition">
             Đóng
           </button>
         </div>
       </div>
     </div>
+  </div>
+
+
+  <!-- ========== ADMIN PANEL (gộp từ admin.html) ========== -->
+  <div id="admin-login-screen" class="fixed inset-0 bg-stone-900/90 z-[80] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-8 w-full max-w-sm shadow-2xl">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 mx-auto rounded-full bg-primary-600 flex items-center justify-center mb-3">
+          <i class="fas fa-mug-hot text-white text-2xl"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-stone-800">T&N Cafe Admin</h1>
+        <p class="text-stone-500 text-sm mt-1">Nhập mật khẩu để quản lý đơn hàng</p>
+      </div>
+      <input type="password" id="admin-password" placeholder="Mật khẩu admin" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none mb-4" onkeydown="if(event.key==='Enter') loginAdmin()" />
+      <button onclick="loginAdmin()" class="w-full py-3.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-xl shadow transition">
+        <i class="fas fa-lock-open mr-2"></i> Đăng nhập
+      </button>
+      <button onclick="hideAdminLogin()" class="w-full mt-3 py-2 text-stone-500 text-sm hover:text-stone-700">Quay lại</button>
+      <p id="login-error" class="text-red-500 text-sm text-center mt-3 hidden">Sai mật khẩu!</p>
+    </div>
+  </div>
+
+  <div id="admin-app" class="fixed inset-0 bg-stone-100 z-[80] hidden overflow-y-auto">
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+      <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-primary-600 flex items-center justify-center">
+            <i class="fas fa-mug-hot text-white"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg text-stone-800">T&N Cafe Admin</h1>
+            <p class="text-xs text-stone-500">Quản lý đơn hàng real-time</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="order-count" class="px-3 py-1 rounded-full bg-primary-100 text-primary-700 text-sm font-medium">0 đơn</span>
+          <button onclick="location.reload()" class="p-2 rounded-full hover:bg-stone-100 text-stone-600" title="Làm mới">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+          <button onclick="exitAdmin()" class="p-2 rounded-full hover:bg-stone-100 text-stone-600" title="Về trang chủ">
+            <i class="fas fa-home"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="max-w-5xl mx-auto px-4 py-6">
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button onclick="filterOrders('all')" class="filter-btn active px-4 py-2 rounded-full text-sm font-medium bg-primary-500 text-white">Tất cả</button>
+        <button onclick="filterOrders('pending')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-stone-200 text-stone-700 hover:bg-amber-100">Chờ xác nhận</button>
+        <button onclick="filterOrders('confirmed')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-stone-200 text-stone-700 hover:bg-blue-100">Đã xác nhận</button>
+        <button onclick="filterOrders('delivering')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-stone-200 text-stone-700 hover:bg-indigo-100">Đang giao</button>
+        <button onclick="filterOrders('completed')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-stone-200 text-stone-700 hover:bg-green-100">Hoàn tất</button>
+      </div>
+      <div id="orders-list" class="space-y-4">
+        <p class="text-center text-stone-400 py-12"><i class="fas fa-spinner fa-spin text-2xl mb-3"></i><br>Đang tải đơn hàng...</p>
+      </div>
+    </main>
   </div>
 
   <!-- Toast -->
@@ -448,20 +517,54 @@
   </div>
 
   <script>
-    // ========== CONFIG – SỬA TẠI ĐÂY ==========
+    // =====================================================
+    // ========== CONFIG – SỬA TẠI ĐÂY ====================
+    // =====================================================
     const OWNER_PHONE = "0869009155";
-    const FB_LINK     = "https://www.facebook.com/share/18zs42XSnJ/";
-    const BANK_NAME   = "Vietcombank";
+    const FB_LINK = "https://www.facebook.com/share/18zs42XSnJ/";
+    const BANK_NAME = "Vietcombank";
     const BANK_ACCOUNT = "1055256568";
-    const BANK_OWNER  = "T&N CAFE";
+    const BANK_OWNER = "T&N CAFE";
 
+    // ★★★ TELEGRAM BOT (thông báo điện thoại chủ quán) ★★★
+    // Lấy từ @BotFather và getUpdates như hướng dẫn
+    const TELEGRAM_BOT_TOKEN = "8649612075:AAGAgE_OIlj4CHkX-dMnoCfIaqQhb6N1204";
+    const TELEGRAM_CHAT_ID = "6656340818";
+
+    // ★★★ FIREBASE CONFIG ★★★
+    // Lấy từ Firebase Console → Project settings
+    const firebaseConfig = {
+      apiKey: "AIzaSyCy8_yw7zDpRXrYq4biypCU6v3TycB_vOQ",
+      authDomain: "tncafe-9a405.firebaseapp.com",
+      databaseURL: "https://tncafe-9a405-default-rtdb.firebaseio.com",
+      projectId: "tncafe-9a405",
+      storageBucket: "tncafe-9a405.firebasestorage.app",
+      messagingSenderId: "888507039383",
+      appId: "1:888507039383:web:a80c3affea2481c67033d2",
+      measurementId: "G-8N8PW0STLW"
+    };
+
+    // =====================================================
+    // Khởi tạo Firebase
+    // =====================================================
+    let db = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+    } catch (e) {
+      console.warn("Firebase chưa cấu hình đúng. Chức năng real-time sẽ không hoạt động.", e);
+    }
+
+    // =====================================================
+    // Dữ liệu sản phẩm
+    // =====================================================
     const products = [
       { id: 1, name: "Khoai tây chiên", price: 35000, category: "snack", desc: "Giòn rụm, vàng ươm", emoji: "🍟", badge: "Bán chạy" },
       { id: 2, name: "Bánh tráng trộn", price: 25000, category: "snack", desc: "Đặc sản Sài Gòn", emoji: "🥗", badge: "Hot" },
       { id: 3, name: "Xúc xích nướng", price: 20000, category: "snack", desc: "Thơm lừng, đậm vị", emoji: "🌭" },
       { id: 4, name: "Bắp rang bơ", price: 30000, category: "snack", desc: "Bơ thơm, bắp giòn", emoji: "🍿" },
       { id: 5, name: "Gà rán giòn", price: 45000, category: "snack", desc: "Da giòn, thịt mềm", emoji: "🍗", badge: "Mới" },
-      { id: 6, name: "Snack rong biển", price: 18000, category: "snack", desc: "Nhẹ nhàng, giòn tan", emoji: "🍘" },
+      { id: 6, name: "Snack rong biển", price: 18000, category: "snack", desc: "Nhẹ nhàng, giòn tan", emoji: "🍙" },
       { id: 7, name: "Cà phê sữa đá", price: 25000, category: "coffee", desc: "Đậm đà, béo ngậy", emoji: "☕", badge: "Best seller" },
       { id: 8, name: "Bạc xỉu", price: 28000, category: "coffee", desc: "Ngọt nhẹ, thơm sữa", emoji: "🥛" },
       { id: 9, name: "Americano", price: 30000, category: "coffee", desc: "Mạnh mẽ, tinh khiết", emoji: "☕" },
@@ -478,12 +581,42 @@
 
     let cart = [];
     let lastOrderInfo = null;
-    let orderStatus = 1; // 1=đã gửi, 2=chờ xác nhận, 3=đã nhận
+    let currentOrderId = null;
+    let orderListener = null;
 
+    // =====================================================
+    // Utility
+    // =====================================================
     function formatPrice(num) {
       return new Intl.NumberFormat("vi-VN").format(num) + "đ";
     }
 
+    function generateOrderId() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const h = String(now.getHours()).padStart(2, "0");
+      const mi = String(now.getMinutes()).padStart(2, "0");
+      const s = String(now.getSeconds()).padStart(2, "0");
+      const rand = Math.floor(Math.random() * 90 + 10);
+      return `TN-${y}${m}${d}-${h}${mi}${s}-${rand}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("opacity-0", "pointer-events-none");
+      toast.classList.add("opacity-100");
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "pointer-events-none");
+        toast.classList.remove("opacity-100");
+      }, 3200);
+    }
+
+    // =====================================================
+    // Render sản phẩm
+    // =====================================================
     function renderProducts(filter = "all") {
       const grid = document.getElementById("products-grid");
       const filtered = filter === "all" ? products : products.filter(p => p.category === filter);
@@ -491,7 +624,7 @@
         <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-md border border-stone-100 group">
           <div class="relative h-44 bg-gradient-to-br from-stone-100 to-stone-200 flex items-center justify-center overflow-hidden">
             <span class="product-img text-7xl">${p.emoji}</span>
-            ${p.badge ? <span class="absolute top-3 left-3 badge-new text-white text-xs font-bold px-2.5 py-1 rounded-full">${p.badge}</span> : ""}
+            ${p.badge ? `<span class="absolute top-3 left-3 badge-new text-white text-xs font-bold px-2.5 py-1 rounded-full">${p.badge}</span>` : ""}
           </div>
           <div class="p-4">
             <h3 class="font-semibold text-stone-800 text-lg mb-1">${p.name}</h3>
@@ -517,13 +650,16 @@
       renderProducts(cat);
     }
 
+    // =====================================================
+    // Giỏ hàng
+    // =====================================================
     function addToCart(id) {
       const product = products.find(p => p.id === id);
       const existing = cart.find(item => item.id === id);
       if (existing) existing.qty += 1;
       else cart.push({ ...product, qty: 1 });
       updateCartUI();
-      showToast(Đã thêm "${product.name}" vào giỏ);
+      showToast(`Đã thêm "${product.name}" vào giỏ`);
     }
 
     function changeQty(id, delta) {
@@ -542,11 +678,13 @@
         countEl.classList.remove("hidden");
         countEl.classList.add("cart-badge");
         setTimeout(() => countEl.classList.remove("cart-badge"), 500);
-      } else countEl.classList.add("hidden");
+      } else {
+        countEl.classList.add("hidden");
+      }
 
       const itemsEl = document.getElementById("cart-items");
       if (cart.length === 0) {
-        itemsEl.innerHTML = <div class="text-center py-16 text-stone-400"><i class="fas fa-shopping-bag text-5xl mb-4 opacity-30"></i><p>Giỏ hàng trống</p><p class="text-sm mt-1">Thêm món ngon vào nhé!</p></div>;
+        itemsEl.innerHTML = `<div class="text-center py-16 text-stone-400"><i class="fas fa-shopping-bag text-5xl mb-4 opacity-30"></i><p>Giỏ hàng trống</p><p class="text-sm mt-1">Thêm món ngon vào nhé!</p></div>`;
       } else {
         itemsEl.innerHTML = cart.map(item => `
           <div class="flex gap-3 items-center bg-stone-50 rounded-xl p-3">
@@ -579,33 +717,150 @@
       }
     }
 
-    function checkout() {
-      if (cart.length === 0) { showToast("Giỏ hàng đang trống!"); return; }
+    // =====================================================
+    // Đặt hàng + Firebase + Telegram
+    // =====================================================
+    async function placeOrder(customerInfo) {
+      if (cart.length === 0) {
+        showToast("Giỏ hàng đang trống!");
+        return null;
+      }
+
+      const orderId = generateOrderId();
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const orderData = {
+        id: orderId,
+        name: customerInfo.name || "Khách",
+        phone: customerInfo.phone || "",
+        address: customerInfo.address || "",
+        note: customerInfo.note || "",
+        items: cart.map(i => ({
+          id: i.id,
+          name: i.name,
+          price: i.price,
+          qty: i.qty,
+          emoji: i.emoji
+        })),
+        total: total,
+        status: "pending", // pending | confirmed | delivering | completed | cancelled
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+
+      // 1. Lưu vào Firebase
+      if (db) {
+        try {
+          await db.ref("orders/" + orderId).set(orderData);
+        } catch (err) {
+          console.error("Lỗi lưu Firebase:", err);
+          showToast("Lỗi kết nối server. Vẫn có thể gửi SMS/Facebook.");
+        }
+      }
+
+      // 2. Gửi thông báo Telegram cho chủ quán
+      await sendTelegramNotification(orderData);
+
+      // 3. Lưu local
+      lastOrderInfo = { ...customerInfo, cart: [...cart], total, orderId };
+      currentOrderId = orderId;
+
+      return orderId;
+    }
+
+    async function sendTelegramNotification(order) {
+      if (!TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN.includes("YOUR_") || !TELEGRAM_CHAT_ID || TELEGRAM_CHAT_ID.includes("YOUR_")) {
+        console.warn("Chưa cấu hình Telegram Bot Token / Chat ID");
+        return;
+      }
+
+      let itemsText = order.items.map(i => `• ${i.emoji || ""} ${i.name} x${i.qty} = ${formatPrice(i.price * i.qty)}`).join("\n");
+      const msg = `🛒 *ĐƠN HÀNG MỚI - T&N Cafe*\n` +
+        `━━━━━━━━━━━━━━━━\n` +
+        `📋 Mã đơn: \`${order.id}\`\n` +
+        `👤 Khách: ${order.name}\n` +
+        `📞 SĐT: ${order.phone}\n` +
+        `📍 Địa chỉ: ${order.address}\n` +
+        (order.note ? `📝 Ghi chú: ${order.note}\n` : "") +
+        `━━━━━━━━━━━━━━━━\n` +
+        `${itemsText}\n` +
+        `━━━━━━━━━━━━━━━━\n` +
+        `💰 *TỔNG: ${formatPrice(order.total)}*\n` +
+        `⏰ ${new Date(order.createdAt).toLocaleString("vi-VN")}\n\n` +
+        `👉 Mở admin.html để xác nhận đơn`;
+
+      try {
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: TELEGRAM_CHAT_ID,
+            text: msg,
+            parse_mode: "Markdown"
+          })
+        });
+      } catch (err) {
+        console.error("Lỗi gửi Telegram:", err);
+      }
+    }
+
+    // =====================================================
+    // Checkout & Modal
+    // =====================================================
+    async function checkout() {
+      if (cart.length === 0) {
+        showToast("Giỏ hàng đang trống!");
+        return;
+      }
       const name = document.getElementById("form-name")?.value?.trim() || "Khách";
       const phone = document.getElementById("form-phone")?.value?.trim() || "";
       const address = document.getElementById("form-address")?.value?.trim() || "";
       const note = document.getElementById("form-note")?.value?.trim() || "";
-      openPaymentModal({ name, phone, address, note });
-      toggleCart();
+
+      // Nếu chưa có thông tin khách → yêu cầu điền form
+      if (!phone || !address) {
+        showToast("Vui lòng điền SĐT và địa chỉ ở phần Liên hệ trước khi đặt hàng!");
+        document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+        toggleCart();
+        return;
+      }
+
+      showToast("Đang tạo đơn hàng...");
+      const orderId = await placeOrder({ name, phone, address, note });
+      if (orderId) {
+        openPaymentModal({ name, phone, address, note }, orderId);
+        toggleCart();
+        // Xóa giỏ sau khi đặt thành công
+        cart = [];
+        updateCartUI();
+      }
     }
 
-    function openPaymentModal(customerInfo = {}) {
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      lastOrderInfo = { ...customerInfo, cart: [...cart], total };
-      orderStatus = 1;
-      updateStatusUI();
+    function openPaymentModal(customerInfo = {}, orderId = null) {
+      const total = lastOrderInfo ? lastOrderInfo.total : cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const items = lastOrderInfo ? lastOrderInfo.cart : cart;
 
-      document.getElementById("payment-summary").innerHTML = cart.map(i =>
-        <div class="flex justify-between"><span>${i.emoji} ${i.name} × ${i.qty}</span><span>${formatPrice(i.price * i.qty)}</span></div>
-      ).join("") + (customerInfo.name && customerInfo.name !== "Khách"
-        ? <div class="border-t pt-2 mt-2 text-stone-600"><b>${customerInfo.name}</b> | ${customerInfo.phone || ""}<br>${customerInfo.address || ""}</div>
-        : "");
+      document.getElementById("order-id-display").textContent = orderId || currentOrderId || "—";
+      document.getElementById("payment-summary").innerHTML = items.map(i =>
+        `<div class="flex justify-between"><span>${i.emoji || ""} ${i.name} × ${i.qty}</span><span>${formatPrice(i.price * i.qty)}</span></div>`
+      ).join("") +
+        (customerInfo.name && customerInfo.name !== "Khách"
+          ? `<div class="border-t pt-2 mt-2 text-stone-600"><b>${customerInfo.name}</b> | ${customerInfo.phone || ""}<br>${customerInfo.address || ""}</div>`
+          : "");
 
       document.getElementById("payment-total").textContent = formatPrice(total);
       document.getElementById("bank-name").textContent = BANK_NAME;
       document.getElementById("bank-account").textContent = BANK_ACCOUNT;
       document.getElementById("bank-owner").textContent = BANK_OWNER;
-      document.getElementById("bank-content").textContent = customerInfo.phone ? TEN CAFE ${customerInfo.phone} : "TEN CAFE";
+      document.getElementById("bank-content").textContent = customerInfo.phone
+        ? `TN ${customerInfo.phone}`
+        : (orderId || "TEN CAFE");
+
+      // Lắng nghe trạng thái real-time
+      if (orderId && db) {
+        startListeningOrder(orderId);
+      } else {
+        updateStatusUI("pending");
+      }
 
       document.getElementById("payment-overlay").classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -615,23 +870,34 @@
       if (e && e.target !== e.currentTarget && e.type === "click") return;
       document.getElementById("payment-overlay").classList.add("hidden");
       document.body.style.overflow = "";
+      if (orderListener) {
+        orderListener.off();
+        orderListener = null;
+      }
     }
 
     function finishOrder() {
       closePaymentModal();
-      if (orderStatus >= 2) {
-        showToast("Cảm ơn bạn đã đặt hàng tại T&N Cafe!");
-        cart = [];
-        updateCartUI();
-        const form = document.getElementById("order-form");
-        if (form) form.reset();
-      } else {
-        showToast("Đơn hàng đang chờ xác nhận từ chủ quán.");
-      }
+      showToast("Cảm ơn bạn đã đặt hàng tại T&N Cafe!");
     }
 
-    // ===== TRẠNG THÁI ĐƠN HÀNG =====
-    function updateStatusUI() {
+    // =====================================================
+    // Real-time status
+    // =====================================================
+    function startListeningOrder(orderId) {
+      if (!db) return;
+      if (orderListener) orderListener.off();
+
+      orderListener = db.ref("orders/" + orderId);
+      orderListener.on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          updateStatusUI(data.status || "pending");
+        }
+      });
+    }
+
+    function updateStatusUI(status) {
       const step1 = document.getElementById("step1");
       const step2 = document.getElementById("step2");
       const step3 = document.getElementById("step3");
@@ -647,75 +913,141 @@
       line1.classList.remove("done");
       line2.classList.remove("done");
 
-      if (orderStatus >= 1) {
+      if (status === "pending") {
         step1.classList.add("done");
         step1.querySelector("div").className = "w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mb-1";
         step1.querySelector("div").innerHTML = '<i class="fas fa-check text-xs"></i>';
-      }
-      if (orderStatus >= 2) {
+        step2.classList.add("active");
+        step2.querySelector("div").className = "w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center mb-1";
+        step2.querySelector("div").innerHTML = '<i class="fas fa-clock text-xs"></i>';
+        statusText.textContent = "Đơn đã được gửi. Chủ quán sẽ xác nhận sớm nhất!";
+        statusText.className = "text-center text-sm text-primary-600 font-medium mt-3";
+      } else if (status === "confirmed" || status === "delivering") {
+        step1.classList.add("done");
+        step1.querySelector("div").className = "w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mb-1";
+        step1.querySelector("div").innerHTML = '<i class="fas fa-check text-xs"></i>';
         line1.classList.add("done");
         step2.classList.add("done");
         step2.querySelector("div").className = "w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mb-1";
         step2.querySelector("div").innerHTML = '<i class="fas fa-check text-xs"></i>';
-        statusText.textContent = "Chủ quán đã xác nhận đơn. Đang chuẩn bị / giao hàng.";
+        step3.classList.add("active");
+        step3.querySelector("div").className = "w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center mb-1";
+        step3.querySelector("div").innerHTML = '<i class="fas fa-truck text-xs"></i>';
+        statusText.textContent = status === "delivering"
+          ? "Đơn đang được giao đến bạn. Vui lòng chờ nhé!"
+          : "Chủ quán đã xác nhận đơn. Đang chuẩn bị món!";
         statusText.className = "text-center text-sm text-green-600 font-medium mt-3";
-      }
-      if (orderStatus >= 3) {
+      } else if (status === "completed") {
+        [step1, step2, step3].forEach(s => {
+          s.classList.add("done");
+          s.querySelector("div").className = "w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mb-1";
+          s.querySelector("div").innerHTML = '<i class="fas fa-check text-xs"></i>';
+        });
+        line1.classList.add("done");
         line2.classList.add("done");
-        step3.classList.add("done");
-        step3.querySelector("div").className = "w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mb-1";
-        step3.querySelector("div").innerHTML = '<i class="fas fa-check text-xs"></i>';
-        statusText.textContent = "Đã nhận hàng. Cảm ơn bạn!";
+        statusText.textContent = "Đơn hàng đã hoàn tất. Cảm ơn bạn đã ủng hộ T&N Cafe!";
         statusText.className = "text-center text-sm text-green-600 font-medium mt-3";
-      }
-      if (orderStatus === 1) {
-        step2.classList.add("active");
-        step2.querySelector("div").className = "w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center mb-1";
-        step2.querySelector("div").innerHTML = '<i class="fas fa-clock text-xs"></i>';
-        statusText.textContent = "Đơn đã được gửi. Vui lòng gửi đơn hàng qua Zalo hoặc Facebook chờ chủ quán xác nhận qua Zalo/Facebook.Cảm ơn bạn!";
-        statusText.className = "text-center text-sm text-primary-600 font-medium mt-3";
+      } else if (status === "cancelled") {
+        statusText.textContent = "Đơn hàng đã bị hủy. Vui lòng liên hệ chủ quán nếu cần hỗ trợ.";
+        statusText.className = "text-center text-sm text-red-600 font-medium mt-3";
       }
     }
 
-    function markAsConfirmed() {
-      orderStatus = 2;
-      updateStatusUI();
-      showToast("Đơn hàng đã được chủ quán xác nhận!");
+    // =====================================================
+    // Theo dõi đơn hàng (public)
+    // =====================================================
+    function trackOrder() {
+      const orderId = document.getElementById("track-order-id").value.trim().toUpperCase();
+      const resultEl = document.getElementById("track-result");
+      if (!orderId) {
+        showToast("Vui lòng nhập mã đơn hàng");
+        return;
+      }
+      if (!db) {
+        resultEl.innerHTML = `<p class="text-red-500">Chưa kết nối được hệ thống. Vui lòng thử lại sau.</p>`;
+        resultEl.classList.remove("hidden");
+        return;
+      }
+
+      resultEl.innerHTML = `<p class="text-stone-500"><i class="fas fa-spinner fa-spin mr-2"></i> Đang tra cứu...</p>`;
+      resultEl.classList.remove("hidden");
+
+      db.ref("orders/" + orderId).once("value").then(snapshot => {
+        const data = snapshot.val();
+        if (!data) {
+          resultEl.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-2xl p-5 text-red-700">
+            <i class="fas fa-exclamation-circle mr-2"></i> Không tìm thấy đơn hàng <b>${orderId}</b>
+          </div>`;
+          return;
+        }
+
+        const statusMap = {
+          pending: { text: "Chờ xác nhận", color: "text-amber-600", bg: "bg-amber-50 border-amber-200" },
+          confirmed: { text: "Đã xác nhận – Đang chuẩn bị", color: "text-blue-600", bg: "bg-blue-50 border-blue-200" },
+          delivering: { text: "Đang giao hàng", color: "text-indigo-600", bg: "bg-indigo-50 border-indigo-200" },
+          completed: { text: "Hoàn tất", color: "text-green-600", bg: "bg-green-50 border-green-200" },
+          cancelled: { text: "Đã hủy", color: "text-red-600", bg: "bg-red-50 border-red-200" }
+        };
+        const st = statusMap[data.status] || statusMap.pending;
+
+        let itemsHtml = (data.items || []).map(i =>
+          `<div class="flex justify-between text-sm"><span>${i.emoji || ""} ${i.name} × ${i.qty}</span><span>${formatPrice(i.price * i.qty)}</span></div>`
+        ).join("");
+
+        resultEl.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-md border p-5 text-left">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <p class="text-xs text-stone-500">Mã đơn</p>
+                <p class="font-bold text-lg text-primary-700">${data.id}</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-sm font-medium ${st.bg} ${st.color} border">${st.text}</span>
+            </div>
+            <div class="space-y-1 mb-4">${itemsHtml}</div>
+            <div class="border-t pt-3 flex justify-between font-bold">
+              <span>Tổng cộng</span>
+              <span class="text-primary-700">${formatPrice(data.total)}</span>
+            </div>
+            <p class="text-xs text-stone-400 mt-3">Đặt lúc: ${new Date(data.createdAt).toLocaleString("vi-VN")}</p>
+          </div>
+        `;
+
+        // Lắng nghe cập nhật real-time cho đơn này
+        currentOrderId = orderId;
+        startListeningOrder(orderId);
+      }).catch(err => {
+        resultEl.innerHTML = `<p class="text-red-500">Lỗi tra cứu. Vui lòng thử lại.</p>`;
+        console.error(err);
+      });
     }
 
-    function markAsReceived() {
-      orderStatus = 3;
-      updateStatusUI();
-      showToast("Cảm ơn bạn đã nhận hàng!");
-    }
-
-    // ===== TẠO NỘI DUNG ĐƠN =====
+    // =====================================================
+    // Backup: SMS & Facebook
+    // =====================================================
     function buildOrderMessage() {
       if (!lastOrderInfo) return "";
-      const { name, phone, address, note, cart, total } = lastOrderInfo;
-      let msg =🛒 ĐƠN HÀNG MỚI - T&N Cafe\n----------------\n`;
-      cart.forEach(i => { msg += ${i.emoji} ${i.name} x${i.qty} = ${formatPrice(i.price * i.qty)}\n; });
-      msg += ----------------\nTỔNG: ${formatPrice(total)}\n;
-      if (name) msg += Khách: ${name}\n;
-      if (phone) msg += SĐT: ${phone}\n;
-      if (address) msg += Địa chỉ: ${address}\n;
-      if (note) msg += Ghi chú: ${note}\n;
-      msg += \n(Vui lòng xác nhận đơn);
+      const { name, phone, address, note, cart, total, orderId } = lastOrderInfo;
+      let msg = `🛒 ĐƠN HÀNG MỚI - T&N Cafe\nMã đơn: ${orderId || ""}\n----------------\n`;
+      (cart || []).forEach(i => {
+        msg += `${i.emoji || ""} ${i.name} x${i.qty} = ${formatPrice(i.price * i.qty)}\n`;
+      });
+      msg += `----------------\nTỔNG: ${formatPrice(total)}\n`;
+      if (name) msg += `Khách: ${name}\n`;
+      if (phone) msg += `SĐT: ${phone}\n`;
+      if (address) msg += `Địa chỉ: ${address}\n`;
+      if (note) msg += `Ghi chú: ${note}\n`;
+      msg += `\n(Vui lòng xác nhận đơn)`;
       return msg;
     }
 
-    // Gửi qua SMS
     function sendViaSMS() {
       const msg = buildOrderMessage();
       if (!msg) return;
       if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
-      window.location.href = sms:${OWNER_PHONE}?body=${encodeURIComponent(msg)};
-      orderStatus = 1;
-      updateStatusUI();
+      window.location.href = `sms:${OWNER_PHONE}?body=${encodeURIComponent(msg)}`;
       showToast("Đã mở SMS + copy đơn hàng. Gửi tin nhắn cho chủ quán!");
     }
 
-    // Gửi qua Facebook
     function sendViaFacebook() {
       const msg = buildOrderMessage();
       if (!msg) return;
@@ -727,12 +1059,12 @@
         showToast("Đã mở Facebook – hãy gửi tin nhắn");
       }
       window.open(FB_LINK, "_blank");
-      orderStatus = 1;
-      updateStatusUI();
     }
 
+    // =====================================================
     // Form đặt hàng nhanh
-    function submitOrder(e) {
+    // =====================================================
+    async function submitOrder(e) {
       e.preventDefault();
       const name = document.getElementById("form-name").value.trim();
       const phone = document.getElementById("form-phone").value.trim();
@@ -740,13 +1072,11 @@
       const note = document.getElementById("form-note").value.trim();
 
       if (cart.length === 0) {
-        // Không có giỏ → mở lựa chọn gửi
-        lastOrderInfo = { name, phone, address, note, cart: [], total: 0 };
-        const msg = Xin chào T&N Cafe!\nTôi là ${name}\nSĐT: ${phone}\nĐịa chỉ: ${address}\nGhi chú: ${note || "Không"}\nTôi muốn đặt hàng, vui lòng tư vấn giúp.;
+        // Không có giỏ → chỉ gửi thông tin liên hệ
+        const msg = `Xin chào T&N Cafe!\nTôi là ${name}\nSĐT: ${phone}\nĐịa chỉ: ${address}\nGhi chú: ${note || "Không"}\nTôi muốn đặt hàng, vui lòng tư vấn giúp.`;
         if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
-        // Hiện modal đơn giản hoặc hỏi
         if (confirm("Bạn muốn gửi qua SMS hay Facebook?\n\nOK = SMS\nCancel = Facebook")) {
-          window.location.href = sms:${OWNER_PHONE}?body=${encodeURIComponent(msg)};
+          window.location.href = `sms:${OWNER_PHONE}?body=${encodeURIComponent(msg)}`;
           showToast("Đã mở SMS!");
         } else {
           window.open(FB_LINK, "_blank");
@@ -755,20 +1085,20 @@
         e.target.reset();
         return;
       }
-      openPaymentModal({ name, phone, address, note });
+
+      showToast("Đang tạo đơn hàng...");
+      const orderId = await placeOrder({ name, phone, address, note });
+      if (orderId) {
+        openPaymentModal({ name, phone, address, note }, orderId);
+        cart = [];
+        updateCartUI();
+        e.target.reset();
+      }
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toast-msg").textContent = msg;
-      toast.classList.remove("opacity-0", "pointer-events-none");
-      toast.classList.add("opacity-100");
-      setTimeout(() => {
-        toast.classList.add("opacity-0", "pointer-events-none");
-        toast.classList.remove("opacity-100");
-      }, 3200);
-    }
-
+    // =====================================================
+    // Mobile menu & init
+    // =====================================================
     function toggleMobileMenu() {
       const menu = document.getElementById("mobile-menu");
       const icon = document.getElementById("menu-icon");
@@ -787,8 +1117,189 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closePaymentModal();
+      if (e.key === "Escape") {
+        closePaymentModal();
+        hideAdminLogin();
+      }
     });
+
+    // ========== ADMIN FUNCTIONS (gộp từ admin.html) ==========
+    const ADMIN_PASSWORD = "tncafe2026";
+    let allOrders = {};
+    let currentFilter = "all";
+
+    function showAdminLogin() {
+      document.getElementById("admin-login-screen").classList.remove("hidden");
+      document.getElementById("admin-login-screen").classList.add("flex");
+      document.getElementById("admin-password").value = "";
+      document.getElementById("login-error").classList.add("hidden");
+      setTimeout(() => document.getElementById("admin-password").focus(), 100);
+    }
+
+    function hideAdminLogin() {
+      document.getElementById("admin-login-screen").classList.add("hidden");
+      document.getElementById("admin-login-screen").classList.remove("flex");
+    }
+
+    function loginAdmin() {
+      const pw = document.getElementById("admin-password").value;
+      if (pw === ADMIN_PASSWORD) {
+        hideAdminLogin();
+        document.getElementById("admin-app").classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        loadOrders();
+      } else {
+        document.getElementById("login-error").classList.remove("hidden");
+      }
+    }
+
+    function exitAdmin() {
+      document.getElementById("admin-app").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function loadOrders() {
+      if (!db) {
+        document.getElementById("orders-list").innerHTML = `<p class="text-center text-red-500 py-12">Chưa cấu hình Firebase.</p>`;
+        return;
+      }
+      db.ref("orders").orderByChild("createdAt").on("value", (snapshot) => {
+        allOrders = {};
+        snapshot.forEach(child => {
+          allOrders[child.key] = child.val();
+        });
+        renderAdminOrders();
+      });
+    }
+
+    function filterOrders(status) {
+      currentFilter = status;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.remove("active", "bg-primary-500", "text-white");
+        btn.classList.add("bg-stone-200", "text-stone-700");
+      });
+      if (event && event.currentTarget) {
+        event.currentTarget.classList.add("active", "bg-primary-500", "text-white");
+        event.currentTarget.classList.remove("bg-stone-200", "text-stone-700");
+      }
+      renderAdminOrders();
+    }
+
+    function renderAdminOrders() {
+      const list = document.getElementById("orders-list");
+      let orders = Object.values(allOrders).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (currentFilter !== "all") {
+        orders = orders.filter(o => o.status === currentFilter);
+      }
+      document.getElementById("order-count").textContent = orders.length + " đơn";
+
+      if (orders.length === 0) {
+        list.innerHTML = `<div class="text-center text-stone-400 py-16">
+          <i class="fas fa-inbox text-5xl mb-4 opacity-30"></i>
+          <p>Không có đơn hàng nào</p>
+        </div>`;
+        return;
+      }
+
+      const statusMap = {
+        pending: { text: "Chờ xác nhận", color: "bg-amber-100 text-amber-800 border-amber-200" },
+        confirmed: { text: "Đã xác nhận", color: "bg-blue-100 text-blue-800 border-blue-200" },
+        delivering: { text: "Đang giao", color: "bg-indigo-100 text-indigo-800 border-indigo-200" },
+        completed: { text: "Hoàn tất", color: "bg-green-100 text-green-800 border-green-200" },
+        cancelled: { text: "Đã hủy", color: "bg-red-100 text-red-800 border-red-200" }
+      };
+
+      list.innerHTML = orders.map(order => {
+        const st = statusMap[order.status] || statusMap.pending;
+        const itemsHtml = (order.items || []).map(i =>
+          `<div class="flex justify-between text-sm"><span>${i.emoji || ""} ${i.name} × ${i.qty}</span><span>${formatPrice(i.price * i.qty)}</span></div>`
+        ).join("");
+
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden">
+            <div class="p-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                <div>
+                  <p class="font-bold text-lg text-primary-700 select-all">${order.id}</p>
+                  <p class="text-xs text-stone-400">${new Date(order.createdAt).toLocaleString("vi-VN")}</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold border ${st.color}">${st.text}</span>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4 mb-4 text-sm">
+                <div>
+                  <p class="text-stone-500 text-xs mb-0.5">Khách hàng</p>
+                  <p class="font-medium">${order.name || "—"}</p>
+                  <p class="text-primary-600">${order.phone || "—"}</p>
+                </div>
+                <div>
+                  <p class="text-stone-500 text-xs mb-0.5">Địa chỉ</p>
+                  <p class="font-medium">${order.address || "—"}</p>
+                  ${order.note ? `<p class="text-stone-500 text-xs mt-1">Ghi chú: ${order.note}</p>` : ""}
+                </div>
+              </div>
+              <div class="bg-stone-50 rounded-xl p-3 mb-4 space-y-1">
+                ${itemsHtml}
+                <div class="border-t pt-2 mt-2 flex justify-between font-bold">
+                  <span>Tổng cộng</span>
+                  <span class="text-primary-700">${formatPrice(order.total)}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${order.status === "pending" ? `
+                  <button onclick="updateStatus('${order.id}', 'confirmed')" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-xl transition">
+                    <i class="fas fa-check mr-1"></i> Xác nhận đơn
+                  </button>
+                ` : ""}
+                ${order.status === "confirmed" ? `
+                  <button onclick="updateStatus('${order.id}', 'delivering')" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium rounded-xl transition">
+                    <i class="fas fa-truck mr-1"></i> Đang giao
+                  </button>
+                ` : ""}
+                ${(order.status === "delivering" || order.status === "confirmed") ? `
+                  <button onclick="updateStatus('${order.id}', 'completed')" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-xl transition">
+                    <i class="fas fa-box-open mr-1"></i> Hoàn tất
+                  </button>
+                ` : ""}
+                ${(order.status !== "cancelled" && order.status !== "completed") ? `
+                  <button onclick="updateStatus('${order.id}', 'cancelled')" class="px-4 py-2 bg-stone-200 hover:bg-red-100 text-stone-700 hover:text-red-700 text-sm font-medium rounded-xl transition">
+                    <i class="fas fa-times mr-1"></i> Hủy
+                  </button>
+                ` : ""}
+                <a href="tel:${order.phone}" class="px-4 py-2 bg-green-100 hover:bg-green-200 text-green-800 text-sm font-medium rounded-xl transition">
+                  <i class="fas fa-phone mr-1"></i> Gọi
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function updateStatus(orderId, newStatus) {
+      if (!db) return;
+      try {
+        await db.ref("orders/" + orderId).update({
+          status: newStatus,
+          updatedAt: Date.now()
+        });
+        showToast("Đã cập nhật trạng thái: " + newStatus);
+        if (newStatus === "confirmed" && TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
+          const order = allOrders[orderId];
+          if (order) {
+            const msg = `✅ *ĐÃ XÁC NHẬN ĐƠN*\nMã: \`${orderId}\`\nKhách: ${order.name} - ${order.phone}\nTổng: ${formatPrice(order.total)}`;
+            fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: msg, parse_mode: "Markdown" })
+            }).catch(() => {});
+          }
+        }
+      } catch (err) {
+        showToast("Lỗi cập nhật!");
+        console.error(err);
+      }
+    }
+
   </script>
 </body>
 </html>
